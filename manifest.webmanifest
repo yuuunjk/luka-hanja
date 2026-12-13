@@ -1,14 +1,14 @@
 {
   "name": "하늘천 따지 · 초3 교과서 어휘",
   "short_name": "하늘천 따지",
-  "description": "초3 교과서 어휘로 한자를 익히는 하루 1자 학습장. 한자 조합으로 만들어진 말의 뜻을 풀어 보며 저절로 기억에 남깁니다.",
+  "description": "초3 교과서 어휘로 한자를 익히는 하루 1자 학습장. 화선지 먹빛 서예로 한자 조합의 뜻을 풀어 봅니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F7F1E3",
-  "theme_color": "#26375E",
+  "background_color": "#F1EADB",
+  "theme_color": "#F1EADB",
   "categories": ["education"],
   "icons": [
     { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

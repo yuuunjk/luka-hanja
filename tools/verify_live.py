@@ -1,13 +1,23 @@
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""라이브 페이지 검증 — 하늘천 따지 v1.1.0 (r3).
+"""라이브 페이지 검증 — 하늘천 따지 v1.2.0 (1안 화선지 먹빛 서예 모던 + 다기기 시트 동기화).
 
-이름·부제(하루 1자)·알약·복건 도령·하루 1자 화면·퀴즈 3문제·배운 어휘만 모아보기·
-서비스 워커 캐시(r3) 확인, 1368×855 / 800×1280 / 412×915 배치와 스크린샷,
-말뜻 퀴즈 위 정렬(사이드바·문제 컬럼 상단 라인 일치) 확인.
+https://yuuunjk.github.io/luka-hanja/ 에서
+- 버전 1.2.0 · 서비스 워커 캐시 hanja-maltteut-v1.2.0-r1 (sw.js 본문)
+- 세 뷰포트(1368×855 · 800×1280 · 412×915): 콘솔 오류 0, 가로 넘침 0, 글자 겹침 0
+- 붓 서체 로드 · `說` HanjaSerif 폴백
+- 오늘의 한자: `오늘의 한자 · N일차 · 주제`, 오른쪽 주제 구역 없음, `天` 낙관 없음, `말뜻 퀴즈 풀기` 단추 하나
+- 말뜻 퀴즈 3문제 · 정답 피드백 · 어휘 모아보기
+- 설정 잠금(비상 번호 1004) → 설정 모달(웹 앱 URL·🔄 지금 동기화)
+
+스크린샷(downloads/): hanja_v120_home_1368.png, hanja_v120_quiz_1368.png,
+  hanja_v120_vocab_1368.png, hanja_v120_home_412.png, hanja_v120_home_800.png,
+  hanja_v120_quiz_412.png, hanja_v120_settings_1368.png
 """
 import json
 import os
 import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from playwright.sync_api import sync_playwright
@@ -21,8 +31,11 @@ EPOCH = datetime(2026, 12, 13, tzinfo=timezone(timedelta(hours=9)))
 now = datetime.now(timezone(timedelta(hours=9)))
 di = round((datetime(now.year, now.month, now.day, tzinfo=EPOCH.tzinfo) - EPOCH).days) % len(DATA['days'])
 TODAY = DATA['days'][di]
-NEXT = DATA['days'][(di + 1) % len(DATA['days'])]
-TODAY_WORDS = [w['w'] for h in DATA['hanja'] if h['c'] == TODAY['hanja'][0] for w in h['words']]
+HANJA = {h['c']: h for h in DATA['hanja']}
+TODAY_CHAR = HANJA[TODAY['hanja'][0]]
+TODAY_WORDS = [w['w'] for w in TODAY_CHAR['words']]
+NEXT_CHAR = HANJA[DATA['days'][(di + 1) % len(DATA['days'])]['hanja'][0]]
+CACHE_NAME = 'hanja-maltteut-v1.2.0-r1'
 
 report = {'checks': [], 'errors': [], 'shots': []}
 
@@ -41,168 +54,197 @@ def shot(page, name):
     report['shots'].append(name)
 
 
-AUDIT = """() => {
+AUDIT = r"""() => {
   const vw = window.innerWidth, de = document.documentElement;
   const over = [];
   document.querySelectorAll('body *').forEach(el => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
     if (getComputedStyle(el).position === 'fixed') return;
-    if (r.right > vw + 1 || r.left < -1) over.push({tag: el.tagName, cls: String(el.className).slice(0, 40)});
+    if (r.right > vw + 1 || r.left < -1) over.push({tag: el.tagName, cls: String(el.className).slice(0, 36),
+      text: (el.textContent || '').trim().slice(0, 18)});
   });
-  const cut = [];
-  document.querySelectorAll('.view, .home-main, .q-main, .vbody, .rail').forEach(el => {
-    const cs = getComputedStyle(el);
-    if ((cs.overflow === 'hidden' || cs.overflowY === 'hidden') && el.scrollHeight > el.clientHeight + 1) {
-      cut.push({cls: String(el.className).slice(0, 30), sh: el.scrollHeight, ch: el.clientHeight});
-    }
-  });
-  return {sw: de.scrollWidth, cw: de.clientWidth, over: over.slice(0, 6), cut};
+  const scope = '.appbar *, .tabbar *, .focus-text *, .sec-head *, .vcard *, .actions *, .qprog *, .tip *, .hanpair *, .q-head *, .qcard *, .opt *, .feedback *, .vgroup *';
+  const leaves = [...document.querySelectorAll(scope)]
+    .filter(el => { const t = (el.textContent || '').trim(); return t && el.children.length === 0 && !el.closest('[aria-hidden="true"]'); });
+  const boxes = leaves.map(el => ({el, r: el.getBoundingClientRect(), t: (el.textContent || '').trim().slice(0, 16)}));
+  const overlap = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    const ix = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+    const iy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (ix > 1.5 && iy > 1.5) overlap.push({a: a.t, b: b.t});
+  }
+  return {sw: de.scrollWidth, cw: de.clientWidth, over: over.slice(0, 6), overlap: overlap.slice(0, 6)};
 }"""
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(args=['--no-sandbox'])
+FONT_JS = r"""async () => {
+  await Promise.all([
+    document.fonts.load('100px BrushHanja', '氣說'),
+    document.fonts.load('100px HanjaSerif', '氣說'),
+    document.fonts.load('100px HanSerif', '기운'),
+    document.fonts.load('16px BusanDandiGothic', '가')
+  ]);
+  await document.fonts.ready;
+  const c = document.createElement('canvas').getContext('2d');
+  const ink = (font, text) => { c.font = font; const m = c.measureText(text);
+    return +(m.actualBoundingBoxLeft + m.actualBoundingBoxRight).toFixed(2); };
+  return {
+    brushLoaded: document.fonts.check('100px BrushHanja'),
+    hanjaLoaded: document.fonts.check('100px HanjaSerif'),
+    wBrush: ink('120px "BrushHanja", "HanjaSerif"', '氣'),
+    wSerif: ink('120px "HanjaSerif"', '氣'),
+    wShuoStack: ink('48px "BrushHanja", "HanjaSerif"', '說'),
+    wShuoSerif: ink('48px "HanjaSerif"', '說')
+  };
+}"""
 
-    for tag, w, h in [('1368', 1368, 855), ('800', 800, 1280), ('412', 412, 915)]:
-        ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2,
-                                  locale='ko-KR', timezone_id='Asia/Seoul')
-        page = ctx.new_page()
-        page.on('console', lambda m: report['errors'].append('console:' + m.text) if m.type == 'error' else None)
-        page.on('pageerror', lambda e: report['errors'].append('pageerror:' + str(e)))
-        page.goto(LIVE, wait_until='networkidle')
-        page.evaluate('document.fonts.ready')
-        page.wait_for_selector('.focus .glyph', timeout=20000)
-        page.wait_for_timeout(600)
 
-        info = page.evaluate("""async () => {
-          const mf = document.querySelector('link[rel="manifest"]');
-          const sw = await fetch('./sw.js', {cache: 'no-store'}).then(r => r.text());
-          return {
-            title: document.title,
-            h1: document.querySelector('.brand h1').textContent.trim(),
-            sub: document.querySelector('.brand .sub').textContent.trim(),
-            pill: document.getElementById('todayPill').innerText.replace(/\\s+/g, ' ').trim(),
-            glyph: document.querySelector('.focus .glyph').textContent.trim(),
-            cards: [...document.querySelectorAll('.vcard .word')].map(e => e.textContent.trim()),
-            sym: document.getElementById('doryeong').innerHTML,
-            version: (document.querySelector('meta[name=application-version]') || {}).content || null,
-            installBtn: !!document.getElementById('btnInstall'),
-            cache: (sw.match(/const CACHE = '([^']+)'/) || [])[1] || null,
-            icon: mf ? mf.href : null,
-            uses: document.querySelectorAll('use').length,
-            man: await fetch('./manifest.webmanifest', {cache: 'no-store'}).then(r => r.json())
-          };
-        }""")
+def main():
+    # sw.js 본문에 캐시 이름이 올라갔는지 (정적 파일 직접 확인)
+    try:
+        sw = urllib.request.urlopen(LIVE + 'sw.js?_=' + str(int(now.timestamp())), timeout=30).read().decode('utf-8')
+        check('라이브 sw.js 캐시 이름 v1.2.0-r1', CACHE_NAME in sw)
+    except Exception as exc:  # noqa: BLE001
+        check('라이브 sw.js 캐시 이름 v1.2.0-r1', False, error=str(exc)[:120])
 
-        if tag == '1368':
-            check('제목', '하늘천 따지' in info['title'], v=info['title'])
-            check('헤더', info['h1'] == '하늘천 따지', v=info['h1'])
-            check('부제: 하루 1자', '하루 1자' in info['sub'], v=info['sub'])
-            check('알약: / 1자', '/ 1자' in info['pill'], v=info['pill'])
-            check('매니페스트 설명: 하루 1자', '하루 1자' in info['man']['description'], v=info['man']['description'])
-            check('버전 1.1.0', info['version'] == '1.1.0', v=info['version'])
-            check('설치 버튼 없음', info['installBtn'] is False)
-            check('도령: 복건 모자 띠', '#3E5482' in info['sym'])
-            check('도령: 댕기 없음', 'cx="32" cy="17"' not in info['sym'])
-            check('캐시 r3', info['cache'] == 'hanja-maltteut-v1.1.0-r3', v=info['cache'])
-            check('도령 캐릭터 2곳', info['uses'] == 2, v=info['uses'])
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for name, w, h in [('1368', 1368, 855), ('800', 800, 1280), ('412', 412, 915)]:
+            ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
+            page = ctx.new_page()
+            errs = []
+            page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+            page.on('pageerror', lambda e: errs.append(str(e)))
+            page.goto(LIVE + '?v=120&t=' + str(int(now.timestamp())), wait_until='networkidle', timeout=60000)
+            page.wait_for_timeout(900)
+            a = page.evaluate(AUDIT)
+            check(f'{name} 가로 넘침 0', a['sw'] == a['cw'] == w, sw=a['sw'], cw=a['cw'])
+            check(f'{name} 넘친 요소 0', not a['over'], over=a['over'])
+            check(f'{name} 글자 겹침 0', not a['overlap'], overlap=a['overlap'])
+            check(f'{name} 콘솔 오류 0', not errs, errs=errs[:3])
+            f = page.evaluate(FONT_JS)
+            check(f'{name} 붓 서체 로드', f['brushLoaded'] and f['hanjaLoaded'], **f)
+            check(f'{name} 붓글씨 사용', abs(f['wBrush'] - f['wSerif']) > 3, wBrush=f['wBrush'], wSerif=f['wSerif'])
+            check(f'{name} 說 폴백', abs(f['wShuoStack'] - f['wShuoSerif']) < 1.0, stack=f['wShuoStack'], serif=f['wShuoSerif'])
 
-        audit = page.evaluate(AUDIT)
-        check(f'{tag}: 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
+            hd = page.evaluate("""() => {
+              const q = s => document.querySelector(s);
+              const primary = [...document.querySelectorAll('#homeActions .btn.primary')].map(b => b.textContent.trim());
+              const acts = [...document.querySelectorAll('#homeActions button')].map(b => b.textContent.trim());
+              return {
+                version: document.querySelector('meta[name="application-version"]').content,
+                eyebrow: q('.eyebrow') ? q('.eyebrow').textContent.replace(/\\s+/g, ' ').trim() : '',
+                hero: q('#focusGlyph') ? q('#focusGlyph').textContent : '',
+                side: !!q('.focus-side'), stamp: !!q('.stamp'),
+                words: [...document.querySelectorAll('.vcard .vword .w')].map(e => e.textContent.trim()),
+                primary, acts, hasVocab: acts.some(t => t.indexOf('어휘 모아보기') >= 0),
+                paper: getComputedStyle(document.body).backgroundColor
+              };
+            }""")
+            check(f'{name} 버전 1.2.0', hd['version'] == '1.2.0', got=hd['version'])
+            check(f'{name} 오늘의 한자 · N일차 · 주제', hd['eyebrow'] == f"오늘의 한자 · {TODAY['n']}일차 · {TODAY['t']}", got=hd['eyebrow'])
+            check(f'{name} 오른쪽 주제 구역 없음', not hd['side'])
+            check(f'{name} 天 낙관 없음', not hd['stamp'])
+            check(f'{name} 오늘 글자', hd['hero'] == TODAY_CHAR['c'], got=hd['hero'])
+            check(f'{name} 어휘 3개', hd['words'] == TODAY_WORDS, got=hd['words'])
+            check(f'{name} 말뜻 퀴즈 단추 하나', len(hd['primary']) == 1 and '말뜻 퀴즈 풀기' in hd['primary'][0] and not hd['hasVocab'], primary=hd['primary'], acts=hd['acts'])
+            check(f'{name} 화선지 바탕', hd['paper'].lower() in ('rgb(241, 234, 219)', '#f1eadb'), got=hd['paper'])
 
-        check(f'{tag}: 오늘의 한자 1자', info['glyph'] == TODAY['hanja'][0], got=info['glyph'], want=TODAY['hanja'][0])
-        check(f'{tag}: 어휘 카드 3개', info['cards'] == TODAY_WORDS, cards=info['cards'])
+            if name == '1368':
+                shot(page, 'hanja_v120_home_1368.png')
+                # 내일 한자 미리보기
+                page.click('#homeActions [data-act="nextday"]')
+                page.wait_for_timeout(300)
+                pv = page.evaluate("""() => ({hero: document.getElementById('focusGlyph').textContent,
+                  back: !!document.querySelector('#homeActions [data-act="today"]')})""")
+                check('라이브 미리보기 — 내일 글자', pv['hero'] == NEXT_CHAR['c'] and pv['back'], **pv)
+                page.click('#homeActions [data-act="today"]')
+                page.wait_for_timeout(250)
 
-        shot(page, {'1368': 'hanja_v110r3_home_1368.png',
-                    '412': 'hanja_v110r3_home_412.png'}.get(tag, f'_live_r3_home_{tag}.png'))
+                # 말뜻 퀴즈
+                page.click('.tab[data-tab="quiz"]')
+                page.wait_for_timeout(400)
+                q = page.evaluate("""() => ({total: document.querySelector('.qprog .big span').textContent.trim(),
+                  step: document.querySelector('.q-head .step').textContent.trim(),
+                  opts: document.querySelectorAll('.options .opt').length,
+                  tiles: document.querySelectorAll('.qcard .qt').length})""")
+                check('라이브 퀴즈 — 3문제', q['total'] == '/ 3', got=q['total'])
+                check('라이브 퀴즈 — 보기 4개', q['opts'] == 4, got=q['opts'])
+                check('라이브 퀴즈 — 한자 조합', q['tiles'] >= 2, got=q['tiles'])
+                shot(page, 'hanja_v120_quiz_1368.png')
+                ok = False
+                for i in range(4):
+                    page.click(f'.options .opt[data-opt="{i}"]')
+                    page.wait_for_timeout(180)
+                    fb = page.inner_text('.feedback .fb-top') if page.query_selector('.feedback') else ''
+                    if '맞았어요' in fb:
+                        ok = True
+                        check('라이브 퀴즈 — 정답 正 도장', page.inner_text('.feedback .stamp-sm') == '正')
+                        check('라이브 퀴즈 — 해설·비교표', page.query_selector('.fb-ex') is not None and page.eval_on_selector_all('.compare2 .cmp', 'e=>e.length') == 4)
+                        page.click('.q-actions [data-act="next"]')
+                        page.wait_for_timeout(250)
+                        break
+                    page.click('.q-actions [data-act="retry-pick"]')
+                    page.wait_for_timeout(150)
+                check('라이브 퀴즈 — 정답 고르기', ok)
 
-        # 내일 한자 미리보기 → 오늘로
-        page.locator('#homeActions [data-act="nextday"]').click()
-        page.wait_for_timeout(300)
-        prev = page.inner_text('.focus .glyph').strip()
-        check(f'{tag}: 내일 한자 미리보기', prev == NEXT['hanja'][0], got=prev, want=NEXT['hanja'][0])
-        page.locator('#homeActions [data-act="today"]').click()
-        page.wait_for_timeout(250)
+                # 어휘 모아보기
+                page.click('.tab[data-tab="vocab"]')
+                page.wait_for_timeout(400)
+                v = page.evaluate("""() => ({sum: document.getElementById('vsum').textContent.replace(/\\s+/g,' ').trim(),
+                  rows: [...document.querySelectorAll('.vrow .vw b')].map(e => e.textContent.trim()),
+                  groups: document.querySelectorAll('.vgroup').length})""")
+                check('라이브 어휘 모아보기 — 배운 어휘', all(w in v['rows'] for w in TODAY_WORDS) and v['groups'] >= 1, rows=v['rows'], sum=v['sum'])
+                shot(page, 'hanja_v120_vocab_1368.png')
 
-        # 말뜻 퀴즈 3문제
-        page.click('[data-tab="quiz"]')
-        page.wait_for_timeout(350)
-        prog = page.inner_text('#qmprog' if tag == '412' else '#qprog')
-        check(f'{tag}: 퀴즈 3문제', '/ 3' in prog, v=prog[:24])
-        check(f'{tag}: 보기 4개', page.locator('#qmain .options .opt').count() == 4)
-        tiles = page.locator('#qmain .qcard .qt').all_inner_texts()
-        check(f'{tag}: 한자 조합 카드', len(tiles) >= 2, tiles=tiles)
-        top = page.evaluate("""() => {
-          const t = (s) => { const e = document.querySelector(s); if (!e) return null;
-            const b = e.getBoundingClientRect(); return b.width || b.height ? Math.round(b.top) : null; };
-          const rail = document.querySelector('.q-rail');
-          const vis = !!rail && rail.getBoundingClientRect().width > 0;
-          return {rail: vis ? t('.q-rail') : null, prog: vis ? t('#qprog') : null,
-                  main: t('#qmain'), head: t('.q-head')};
-        }""")
-        check(f'{tag}: 퀴즈 위 정렬(문제 컬럼 상단 여백 0)', top['head'] == top['main'], **top)
-        if top['rail'] is not None:
-            check(f'{tag}: 퀴즈 위 정렬(사이드바·문제 상단 라인 일치)',
-                  top['rail'] == top['main'] and top['prog'] == top['head'], **top)
-        if tag == '1368':
-            shot(page, 'hanja_v110r3_quiz_1368.png')
-        if tag == '412':
-            shot(page, 'hanja_v110r3_quiz_412.png')
-        audit = page.evaluate(AUDIT)
-        check(f'{tag}: 퀴즈 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
+                # 설정 잠금 → 비상 번호 1004
+                page.click('.tab[data-tab="home"]')
+                page.wait_for_timeout(200)
+                page.click('#gearBtn')
+                page.wait_for_timeout(300)
+                check('라이브 설정 — 잠금 화면', page.inner_text('.mhead h2') == '설정 잠금')
+                check('라이브 설정 — 키패드 12키', page.eval_on_selector_all('#lkPad button', 'e=>e.length') == 12)
+                for k in ['1', '0', '0', '4']:
+                    page.click(f'#lkPad [data-k="{k}"]')
+                page.wait_for_timeout(350)
+                st = page.evaluate("""() => ({title: document.querySelector('.mhead h2').textContent,
+                  url: !!document.getElementById('sheetUrlIn'),
+                  sync: !!document.getElementById('sheetSync'),
+                  steps: document.querySelector('.morebox') ? document.querySelector('.morebox').textContent : ''})""")
+                check('라이브 설정 — 1004로 열림', st['title'] == '설정', got=st['title'])
+                check('라이브 설정 — 웹 앱 URL·지금 동기화', st['url'] and st['sync'])
+                check('라이브 설정 — 연결 순서 안내', '배포' in st['steps'])
+                shot(page, 'hanja_v120_settings_1368.png')
+            elif name == '800':
+                shot(page, 'hanja_v120_home_800.png')
+            else:
+                shot(page, 'hanja_v120_home_412.png')
+                page.click('.tab[data-tab="quiz"]')
+                page.wait_for_timeout(350)
+                page.click('.options .opt[data-opt="0"]')
+                page.wait_for_timeout(300)
+                shot(page, 'hanja_v120_quiz_412.png')
 
-        page.locator('#qmain .options .opt').first.click()
-        page.wait_for_timeout(300)
-        check(f'{tag}: 해설 열림', page.locator('#qmain .feedback').count() == 1)
-        top2 = page.evaluate("""() => {
-          const t = (s) => { const e = document.querySelector(s); if (!e) return null;
-            const b = e.getBoundingClientRect(); return b.width || b.height ? Math.round(b.top) : null; };
-          const rail = document.querySelector('.q-rail');
-          const vis = !!rail && rail.getBoundingClientRect().width > 0;
-          return {rail: vis ? t('.q-rail') : null, prog: vis ? t('#qprog') : null,
-                  main: t('#qmain'), head: t('.q-head')};
-        }""")
-        check(f'{tag}: 해설 열려도 위 정렬 유지',
-              top2['head'] == top2['main'] == top['head'] and
-              (top2['rail'] is None or top2['rail'] == top2['main']), **top2)
-        if tag == '1368':
-            shot(page, 'hanja_v110r3_quiz_answered_1368.png')
-        audit = page.evaluate(AUDIT)
-        check(f'{tag}: 퀴즈 해설 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
+            # 서비스 워커 등록 확인 (라이브)
+            try:
+                page.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
+                names = page.evaluate("() => caches.keys()")
+                if name == '1368':
+                    check('라이브 캐시 이름 v1.2.0-r1', CACHE_NAME in names, names=names)
+            except Exception as exc:  # noqa: BLE001
+                check('라이브 캐시 이름 v1.2.0-r1', False, error=str(exc)[:100])
+            ctx.close()
+        browser.close()
 
-        # 어휘 모아보기 — 배운 것만
-        page.click('[data-tab="home"]')
-        page.wait_for_timeout(200)
-        page.click('[data-tab="vocab"]')
-        page.wait_for_timeout(300)
-        vsum = page.inner_text('#vsum')
-        groups = page.locator('.vgroup').count()
-        check(f'{tag}: 모아보기 = 배운 한자만', '지금까지 배운 한자 1자' in vsum and groups == 1, vsum=vsum, groups=groups)
-        if tag == '1368':
-            shot(page, 'hanja_v110r3_vocab_1368.png')
-        audit = page.evaluate(AUDIT)
-        check(f'{tag}: 모아보기 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
-        ctx.close()
+    ok = sum(1 for c in report['checks'] if c['ok'])
+    total = len(report['checks'])
+    print(f'\n{ok}/{total} 통과 · 스크린샷 {len(report["shots"])}개')
+    (os.path.join(ROOT, 'tools', '_report_live_v120.json')).write_text(
+        json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
+    return 0 if ok == total else 1
 
-    # 아무것도 배우지 않은 새 브라우저 → 모아보기 0개 안내
-    ctx = browser.new_context(viewport={'width': 1368, 'height': 855}, device_scale_factor=2,
-                              locale='ko-KR', timezone_id='Asia/Seoul')
-    page = ctx.new_page()
-    page.goto(LIVE, wait_until='networkidle')
-    page.wait_for_selector('.focus .glyph', timeout=20000)
-    page.evaluate("""() => localStorage.setItem('hanja-maltteut-v1', JSON.stringify({
-      v: 1, date: new Date().toISOString().slice(0, 10), seen: [], learned: {}, learnedChars: [],
-      tab: 'vocab', char: null, offset: 0, subject: '전체', quiz: {answered: {}, round: 0, finished: false}}))""")
-    page.reload(wait_until='networkidle')
-    page.wait_for_selector('#vgrid .vempty', timeout=20000)
-    check('모아보기 0개 안내', '차곡차곡 모여요' in page.inner_text('#vgrid'))
-    check('모아보기 0개 버튼', page.locator('#vgrid [data-act="gohome"]').count() == 1)
-    shot(page, '_live_vocab_empty.png')
-    ctx.close()
-    browser.close()
 
-failed = [c for c in report['checks'] if not c['ok']]
-print(json.dumps({'failed': failed, 'errors': report['errors'], 'shots': report['shots']}, ensure_ascii=False, indent=1))
-print(f"\n검사 {len(report['checks'])}건 · 실패 {len(failed)}건 · 오류 {len(report['errors'])}건 · 스크린샷 {len(report['shots'])}장")
-if failed or report['errors']:
-    sys.exit(1)
+if __name__ == '__main__':
+    sys.exit(main())

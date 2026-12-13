@@ -1,2 +1,3 @@
 __pycache__/
 _mock/
+tools/_report*.json

@@ -1,6 +1,6 @@
-/* 하늘천 따지 — 오프라인 캐시 (v1.1.0 · r3) */
-/* r3: 말뜻 퀴즈 화면을 위 정렬로(사이드바·문제 상단 라인 일치) → 캐시 새로 채움 */
-const CACHE = 'hanja-maltteut-v1.1.0-r3';
+/* 하늘천 따지 — 오프라인 캐시 (v1.2.0 · r1) */
+/* r1: 1안 화선지 먹빛 서예 모던 전면 개편(붓글씨 서체 포함) + 다기기 구글 시트 동기화 */
+const CACHE = 'hanja-maltteut-v1.2.0-r1';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './assets/HanSerifKR-700.woff2',
   './assets/HanjaNotoSerif-400.woff2',
   './assets/HanjaNotoSerif-700.woff2',
+  './assets/fonts/YujiBrush.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
