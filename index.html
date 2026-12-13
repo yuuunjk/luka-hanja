@@ -385,6 +385,32 @@ svg{flex:none}
   filter:none!important;opacity:1!important;background:var(--card);border-color:var(--line);color:var(--ink)}
 .keypad .kp-ok:hover,.keypad .kp-ok:active,.keypad .kp-ok:focus{background:var(--ink);border-color:var(--ink);color:#F8F2E4}
 .lock .lk-hint{font-size:11px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.6}
+/* 잠금 방식 — 패턴 / 비밀번호 */
+.lock-tabs{display:flex;gap:4px;margin:14px auto 0;padding:3px;width:100%;max-width:246px;
+  border:1px solid var(--line-soft);border-radius:999px;background:var(--paper-2)}
+.lock-tabs button{flex:1 1 0;min-width:0;height:29px;border-radius:999px;font-size:11.5px;color:var(--muted);white-space:nowrap;letter-spacing:-.01em}
+.lock-tabs button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(70,58,36,.14)}
+/* 패턴 판 — 누른 자국은 잠깐만 남기고 지운다 */
+.pat-wrap{display:flex;flex-direction:column;align-items:center;margin-top:14px;width:100%}
+.patbox{position:relative;width:232px;height:232px;touch-action:none;user-select:none;-webkit-user-select:none;
+  border:1px solid var(--line);border-radius:10px;background:var(--paper-2)}
+.patline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.patgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center}
+.patdot{width:13px;height:13px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.6px #C6B79D;display:block}
+.patdot.on{background:var(--ink);box-shadow:none}
+.pat-note{font-size:11px;color:var(--muted);margin-top:9px;text-align:center;line-height:1.55}
+/* 설정 — 잠금 설정 줄 */
+.lockrow{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.lockrow .lk-n{font-size:12.5px;color:var(--ink)}
+.lockrow .lk-v{font-size:11.5px;color:var(--muted);margin-right:auto}
+.lockrow .lk-v.on{color:var(--ink-2)}
+.pinform{border-top:1px dashed var(--line-soft);margin-top:10px;padding-top:11px}
+.confirm{border:1px solid #E0C4B6;background:#FBF3EC;border-radius:8px;padding:11px 12px}
+.confirm p{font-size:11.5px;color:#6B4A3E;line-height:1.65}
+.confirm b{color:#8B4536}
+.mini.danger{border-color:#D6A797;color:var(--seal);font-weight:700}
+.mini.danger:hover{background:var(--seal);border-color:var(--seal);color:#FBF3E4}
+#patModal{z-index:86}
 
 /* ============================================================
    1368 이상 (태블릿 가로)
@@ -402,6 +428,95 @@ svg{flex:none}
   .hun{font-size:58px}
   .q-rail{width:296px}
   .vcard{min-height:212px}
+}
+
+/* ============================================================
+   낮은 태블릿 가로 — 갤럭시탭 S9 (740~820px 높이)에서도
+   오늘의 한자 · 말뜻 퀴즈가 스크롤 없이 한 화면에
+   ============================================================ */
+@media (min-width:1101px) and (max-height:860px){
+  .appbar{padding:9px 46px 0;height:60px;gap:14px}
+  .seal{width:31px;height:31px;font-size:20px}
+  .brand h1{font-size:21px}
+  .brand .sub{font-size:10.5px;margin-top:3px}
+  .brand{gap:10px}
+  .today{height:31px;padding:0 12px}
+  .learned{font-size:11px}
+  .tabbar{padding:5px 46px 0;height:43px}
+  .tab{font-size:13px}
+  .chip{height:27px;padding:0 11px;font-size:12px}
+  .view.home{padding:11px 46px 11px;overflow-y:auto;justify-content:center}
+  .view.home .grid{flex:0 0 auto}
+  .view.home .actions{margin-top:14px}
+  .view.quiz{padding:9px 46px 10px;gap:26px}
+  .view.vocab{padding:11px 46px 0}
+  .focus{grid-template-columns:clamp(206px,26vh,282px) minmax(0,1fr);gap:clamp(28px,3.6vh,46px);min-height:clamp(210px,34vh,288px)}
+  .glyph-stage{height:clamp(210px,34vh,288px)}
+  .glyph{font-size:clamp(170px,28vh,226px);margin-left:2px}
+  .wash{width:clamp(174px,27.6vh,226px);height:clamp(166px,26.6vh,218px)}
+  .eyebrow{font-size:10.5px}
+  .hun{font-size:clamp(38px,6.8vh,58px);margin-top:5px}
+  .hun-rule{margin-top:7px;height:6px}
+  .core{font-size:clamp(15px,1.95vh,19px);margin-top:7px;line-height:1.5}
+  .meta{margin-top:9px;font-size:11.5px}
+  .sec-head{margin:10px 2px 0}
+  .sec-head h3{font-size:16px}
+  .grid{margin-top:7px;gap:12px;align-content:start}
+  .vcard{min-height:clamp(150px,24.8vh,212px);padding:13px 17px 14px}
+  .tile .h{font-size:clamp(25px,3.4vh,29px)}
+  .tile .u{font-size:9.5px}
+  .tiles .plus{line-height:27px}
+  .tag{font-size:10px;padding:2px 7px}
+  .vword{margin-top:7px}
+  .vword .w{font-size:clamp(20px,2.8vh,24px)}
+  .vword .hj{font-size:11.5px}
+  .meaning{font-size:clamp(16px,2.16vh,18.5px);line-height:1.45;margin-top:3px}
+  .example{font-size:clamp(13.5px,1.81vh,15.5px);line-height:1.48;padding-top:7px}
+  .actions{padding-top:9px}
+  .btn{height:39px;padding:0 16px;font-size:13.5px}
+  .btn.small{height:35px;font-size:12.5px}
+  .nextup{font-size:11.5px}
+  /* 말뜻 퀴즈 */
+  .q-rail{width:262px;gap:10px}
+  .qprog{padding:12px 15px 11px}
+  .qprog .big b{font-size:31px}
+  .qprog .segs{margin-top:4px}
+  .qprog .stat{padding:2px 0}
+  .big-rule{margin:9px 0}
+  .tip{padding:10px 13px}
+  .tip p{font-size:11.5px;margin-top:5px;line-height:1.5}
+  .tip .ex{margin-top:8px}
+  .hanpair{padding:11px 13px 12px}
+  .hp-head{margin-bottom:8px}
+  .hp-glyph{width:36px;height:36px;font-size:23px}
+  .hp-note{margin-top:8px;padding-top:8px;font-size:11px;line-height:1.45}
+  .q-head{margin-bottom:8px}
+  .q-mobile-prog{display:none}
+  .qcard{padding:13px 22px 12px;gap:6px}
+  .qt b{font-size:50px}
+  .qtiles.n3 .qt b{font-size:44px}
+  .qtiles.n4 .qt b{font-size:38px}
+  .qq{width:42px;height:46px;font-size:19px}
+  .qop{font-size:19px}
+  .qcard .hintline{font-size:11.5px}
+  .options{gap:9px;margin-top:8px}
+  .opt{min-height:52px;padding:7px 14px;gap:11px}
+  .opt .om{font-size:15px}
+  .feedback{margin-top:8px;padding:11px 16px 12px}
+  .stamp-sm{width:24px;height:24px;font-size:14px}
+  .fb-top b{font-size:15px}
+  .expl{margin-top:5px;font-size:14px;line-height:1.5}
+  .fb-ex{margin-top:6px;font-size:12.5px;line-height:1.45}
+  .fb-sub{margin:8px 0 5px}
+  .cmp{padding:5px 1px 1px}
+  .cmp b{font-size:12px}
+  .cmp span{font-size:11px;line-height:1.35}
+  .q-actions{padding-top:8px}
+  .q-result{padding:20px 22px 18px}
+  .q-result .score b{font-size:38px}
+  .q-result .msg{font-size:14px;margin-top:4px}
+  .q-result .acts{margin-top:12px}
+  .linkback{font-size:11.5px}
 }
 
 /* ============================================================
@@ -687,6 +802,10 @@ svg{flex:none}
   <div class="mcard" id="mcard"></div>
 </div>
 
+<div class="modal" id="patModal" role="dialog" aria-modal="true" aria-label="패턴 그리기" hidden>
+  <div class="mcard" id="patcard"></div>
+</div>
+
 <script>
 (() => {
 'use strict';
@@ -697,6 +816,8 @@ const CFG_KEY = 'hanja-maltteut-sync';
 const EPOCH = Date.UTC(2026, 11, 13); // 2026-12-13 = 1일차
 const SUBJ = ['전체', '국어', '사회', '과학', '수학'];
 const EMERGENCY_PIN = '1004';
+const PIN_KEY = 'lukaHanja.pin.v1';
+const PAT_KEY = 'lukaHanja.pattern.v1';
 const SVG = {
   arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
   check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -728,6 +849,7 @@ function loadState() {
     if (!s || (s.v !== 1 && s.v !== 2)) return base;
     const merged = Object.assign(base, s);
     merged.v = 2;
+    if (s.v === 1) merged.legacyBackfill = true;
     merged.quiz = Object.assign({ answered: {}, round: 0, finished: false }, s.quiz || {});
     if (!Array.isArray(merged.learnedChars)) merged.learnedChars = [];
     if (!merged.learned || typeof merged.learned !== 'object') merged.learned = {};
@@ -836,14 +958,16 @@ async function boot() {
   autoSyncOnBoot();
 }
 
-/* 익힌 어휘만 있던 예전 기록에서 배운 한자 목록을 되살린다 — 날짜가 바뀌어도 계속 남는다 */
+/* 하루 3자 시절(v1) 기록에만 어휘 → 배운 한자를 되살린다.
+   v2 화면을 열기만 해도 어휘가 쌓이던 때의 기록은 되살리지 않는다 — 배운 한자는 말뜻 퀴즈를 끝냈을 때만 올라간다. */
 function migrate() {
-  let changed = false;
+  if (!state.legacyBackfill) return;
+  delete state.legacyBackfill;
   Object.keys(state.learned).forEach((w) => {
     const x = BY_WORD[w];
-    if (x && !state.learnedChars.includes(x.g)) { state.learnedChars.push(x.g); changed = true; }
+    if (x && !state.learnedChars.includes(x.g)) state.learnedChars.push(x.g);
   });
-  if (changed) save();
+  save();
 }
 
 function bind() {
@@ -864,8 +988,13 @@ function bind() {
   document.getElementById('modal').addEventListener('click', (e) => {
     if (e.target.id === 'modal') closeModal();
   });
+  document.getElementById('patModal').addEventListener('click', (e) => {
+    if (e.target.id === 'patModal') closePatternSetup();
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !document.getElementById('modal').hidden) closeModal();
+    if (e.key !== 'Escape') return;
+    if (!document.getElementById('patModal').hidden) { closePatternSetup(); return; }
+    if (!document.getElementById('modal').hidden) closeModal();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybePull(); });
   window.addEventListener('online', () => maybePull());
@@ -892,14 +1021,24 @@ function recordDay(chars, n) {
   e.n = n; e.at = Date.now();
   chars.forEach((c) => { if (!e.chars.includes(c)) e.chars.push(c); });
 }
+/* 화면을 열어 본 표시(오늘 진행 점)만 남긴다.
+   배운 한자·배운 어휘·배운 날짜는 말뜻 퀴즈를 끝냈을 때만 올라간다. */
 function markSeen(c) {
   if (state.offset !== 0) return;
-  let changed = false;
-  if (!state.seen.includes(c)) { state.seen.push(c); changed = true; }
-  if (!state.learnedChars.includes(c)) { state.learnedChars.push(c); changed = true; }
-  (BY_CHAR[c] || []).forEach((w) => { if (!state.learned[w.w]) { state.learned[w.w] = true; changed = true; } });
-  recordDay([c], todayDay().n);
-  if (changed) save();
+  if (state.seen.includes(c)) return;
+  state.seen.push(c);
+  save();
+}
+/* 말뜻 퀴즈 3문제를 끝낸 날에만 부른다 */
+function registerLearned() {
+  if (!DATA) return;
+  const day = todayDay();
+  const chars = charsOf(day).map((h) => h.c);
+  chars.forEach((c) => {
+    if (!state.learnedChars.includes(c)) state.learnedChars.push(c);
+    (BY_CHAR[c] || []).forEach((w) => { state.learned[w.w] = true; });
+  });
+  recordDay(chars, day.n);
 }
 function seenToday() { return charsOf(todayDay()).filter((h) => state.seen.includes(h.c)); }
 function recordQuiz() {
@@ -912,6 +1051,7 @@ function recordQuiz() {
     answered: Object.assign({}, ans), correct: correct, wrong: wrong,
     total: order.length, finished: !!state.quiz.finished, at: Date.now()
   };
+  if (state.quiz.finished) { registerLearned(); renderHeader(); }
 }
 
 function renderAll() {
@@ -920,6 +1060,8 @@ function renderAll() {
     b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   document.querySelectorAll('#filters .chip').forEach((c) => c.classList.toggle('on', c.dataset.subj === state.subject));
+  // 과목 필터는 어휘 모아보기에서만 — 오늘의 한자·말뜻 퀴즈는 오늘 글자 어휘 3개로 고정
+  document.getElementById('filters').hidden = state.tab !== 'vocab';
   const map = { home: 'view-home', quiz: 'view-quiz', vocab: 'view-vocab' };
   Object.entries(map).forEach(([k, id]) => {
     const el = document.getElementById(id);
@@ -932,12 +1074,13 @@ function renderAll() {
   if (state.tab === 'vocab') renderVocab();
 }
 function renderHeader() {
-  const seen = seenToday().length;
-  document.getElementById('pillN').textContent = seen;
+  const done = learnedToday();
+  document.getElementById('pillN').textContent = done;
   const dots = document.getElementById('pillDots').children;
-  for (let i = 0; i < dots.length; i++) dots[i].className = i < seen ? 'on' : '';
+  for (let i = 0; i < dots.length; i++) dots[i].className = i < done ? 'on' : '';
   document.getElementById('learnedN').textContent = state.learnedChars.length;
 }
+function learnedToday() { return charsOf(todayDay()).filter((h) => state.learnedChars.includes(h.c)).length; }
 
 /* ---------------- 오늘의 한자 (하루 1자) ---------------- */
 function curChar() { return HANJA[curDay().hanja[0]]; }
@@ -946,11 +1089,10 @@ function renderHome() {
   const day = curDay();
   const preview = state.offset !== 0;
   const sel = curChar();
-  const match = sel.words.some(subjMatch);
-  if (match && !preview) markSeen(sel.c);
-  state.char = match ? sel.c : null;
+  if (!preview) markSeen(sel.c);
+  state.char = sel.c;
 
-  const cards = match ? sel.words.filter(subjMatch) : [];
+  const cards = sel.words;
   document.getElementById('focusGlyph').textContent = sel.c;
 
   // 가운데 줄 — 오늘의 한자 · N일차 · 주제 (오른쪽 주제 구역은 없음)
@@ -958,48 +1100,29 @@ function renderHome() {
     (preview ? '내일의 한자' : '오늘의 한자') + ' · ' + day.n + '일차 · <span class="tp">' + esc(day.t) + '</span></div>';
   const body = '<h2 class="hun">' + esc(sel.hun + ' ' + sel.eum) + '</h2>' + BRUSH_RULE +
     '<p class="core"><em class="mark">' + esc(sel.core) + '</em></p>';
-  let foot = '';
-  if (match) {
-    foot = '<div class="meta"><span>이 글자로 만든 어휘 <b>' + cards.length + '개</b></span>' +
-      '<span class="dot" aria-hidden="true"></span><span class="arrow" aria-hidden="true">→</span>' +
-      '<span class="words">' + cards.map((w) => esc(w.w)).join(' · ') + '</span></div>';
-  } else {
-    foot = '<div class="meta-empty"><span>' + esc(state.subject) + ' 어휘는 이 한자에 없어요.</span>' +
-      '<button class="lnk" type="button" data-act="allsubj">과목 전체로 보기</button></div>';
-  }
+  const foot = '<div class="meta"><span>이 글자로 만든 어휘 <b>' + cards.length + '개</b></span>' +
+    '<span class="dot" aria-hidden="true"></span><span class="arrow" aria-hidden="true">→</span>' +
+    '<span class="words">' + cards.map((w) => esc(w.w)).join(' · ') + '</span></div>';
   document.getElementById('focusText').innerHTML = head + body + foot;
-  document.querySelectorAll('#focusText [data-act="allsubj"]').forEach((b) => b.addEventListener('click', () => {
-    state.subject = '전체'; save(); renderAll();
-  }));
 
-  // 어휘 카드
-  const subjLabel = state.subject === '전체' ? '교과서 ' : esc(state.subject) + ' ';
+  // 어휘 카드 — 과목과 상관없이 오늘 글자의 어휘 3개
   document.getElementById('secTitle').innerHTML =
-    '이 글자로 만든 ' + subjLabel + '어휘 <span class="n">' + cards.length + '개</span>';
+    '이 글자로 만든 교과서 어휘 <span class="n">' + cards.length + '개</span>';
   const grid = document.getElementById('vocabGrid');
-  if (!match) {
-    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>' + esc(state.subject) + ' 어휘가 오늘은 없어요</b>' +
-      '다른 과목을 골라 보거나 전체로 돌아오세요.' +
-      '<button class="btn ghost small" type="button" data-act="allsubj">과목 전체로 보기</button></div>';
-    grid.querySelector('[data-act="allsubj"]').addEventListener('click', () => {
-      state.subject = '전체'; save(); renderAll();
-    });
-  } else {
-    grid.innerHTML = cards.map((w) => {
-      const build = w.build.map((b, i) =>
-        (i ? '<span class="plus" aria-hidden="true">+</span>' : '') +
-        '<span class="tile"><span class="h" aria-hidden="true">' + b.c + '</span>' +
-        '<span class="u">' + esc(b.hun + ' ' + b.eum) + '</span></span>'
-      ).join('');
-      return '<article class="vcard">' +
-        '<div class="vtop"><div class="tiles">' + build + '</div>' +
-        '<span class="tag">' + esc(w.s) + '</span></div>' +
-        '<div class="vword"><span class="w">' + esc(w.w) + '</span><span class="hj">' + w.h + '</span></div>' +
-        '<p class="meaning">' + esc(w.m) + '</p>' +
-        '<p class="example">' + esc(w.e) + '</p>' +
-        '</article>';
-    }).join('');
-  }
+  grid.innerHTML = cards.map((w) => {
+    const build = w.build.map((b, i) =>
+      (i ? '<span class="plus" aria-hidden="true">+</span>' : '') +
+      '<span class="tile"><span class="h" aria-hidden="true">' + b.c + '</span>' +
+      '<span class="u">' + esc(b.hun + ' ' + b.eum) + '</span></span>'
+    ).join('');
+    return '<article class="vcard">' +
+      '<div class="vtop"><div class="tiles">' + build + '</div>' +
+      '<span class="tag">' + esc(w.s) + '</span></div>' +
+      '<div class="vword"><span class="w">' + esc(w.w) + '</span><span class="hj">' + w.h + '</span></div>' +
+      '<p class="meaning">' + esc(w.m) + '</p>' +
+      '<p class="example">' + esc(w.e) + '</p>' +
+      '</article>';
+  }).join('');
 
   // 아래 — 내일의 글자(조용한 글자 단추) + 말뜻 퀴즈 풀기 (하나뿐인 단추)
   const nextDay = DATA.days[mod(todayIndex() + 1, DATA.days.length)];
@@ -1024,16 +1147,15 @@ function renderHome() {
 }
 
 /* ---------------- 말뜻 퀴즈 (한자 조합 → 뜻 고르기) ---------------- */
+/* 오늘의 한자 어휘 3개로만 출제 — 과목 필터(state.subject)는 어휘 모아보기에서만 쓴다 */
 function quizPool() {
-  let pool = [];
-  charsOf(todayDay()).forEach((h) => h.words.forEach((w) => { if (subjMatch(w)) pool.push(w); }));
-  if (!pool.length) pool = WORDS.filter(subjMatch);
-  if (!pool.length) pool = WORDS.slice();
-  return pool;
+  const pool = [];
+  charsOf(todayDay()).forEach((h) => h.words.forEach((w) => pool.push(w)));
+  return pool.length ? pool : WORDS.slice();
 }
 function quizOrder() {
   const pool = quizPool();
-  const r = rng(hash(todayStr() + '|' + state.subject + '|' + state.quiz.round));
+  const r = rng(hash(todayStr() + '|' + state.quiz.round));
   const arr = shuffle(pool.slice(), r);
   return arr.slice(0, Math.min(3, arr.length)).map((w) => ({ id: w.w, w }));
 }
@@ -1260,7 +1382,7 @@ function renderHanpair(w, reveal) {
           '<span class="hp-txt"><b>' + esc(h.hun + ' ' + h.eum) + '</b></span>' +
           (ok ? '<span class="hp-step"><span class="ok" aria-label="봄">' + SVG.check + '</span></span>' : '') + '</div>';
       }).join('') +
-      '<div class="hp-note">오늘 배운 어휘 <b>' + seenWordCount() + '개</b>에서 문제가 나왔어요.</div>';
+      '<div class="hp-note">오늘의 어휘 <b>' + seenWordCount() + '개</b>에서 문제가 나왔어요.</div>';
     return;
   }
   hp.innerHTML = '<div class="hp-head">이 문제의 두 글자</div>' +
@@ -1561,7 +1683,7 @@ function autoSyncOnBoot() {
 }
 
 /* ══════════════════════════════════════════════════════════
-   설정 모달 — 잠금(스텔스 키패드) → 동기화 설정
+   설정 모달 — 잠금(패턴 · 비밀번호) → 잠금 설정 · 학습 기록 · 시트 동기화
    ══════════════════════════════════════════════════════════ */
 let unlocked = false;
 let keypadBuf = '';
@@ -1597,32 +1719,120 @@ function openSettings() {
   renderSettings();
 }
 function lockPassOk(v) {
+  const s = String(v || '');
+  if (!s) return false;
+  if (s === EMERGENCY_PIN) return true;            // 비상 번호 — 잊어도 늘 열림
   const key = syncCfg().key;
-  if (v === EMERGENCY_PIN) return true;
-  if (key && v === key) return true;
+  if (key && s === key) return true;               // 시트 동기화 암호
+  const pin = savedPin();
+  if (pin && s === pin) return true;               // 직접 정한 잠금 비밀번호
   return false;
 }
-function renderLock() {
+function storageGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function storageSet(k, v) { try { localStorage.setItem(k, v == null ? '' : String(v)); return true; } catch (e) { return false; } }
+function savedPin() { return storageGet(PIN_KEY); }
+function savedPattern() { return storageGet(PAT_KEY); }
+function hasPattern() { return savedPattern().length >= 4; }
+
+/* 3×3 패턴 판 — 포인터로 이은 점을 모은다. 누른 자국은 0.2초만 남기고 지운다(미러링·어깨너머 대비) */
+function bindPatPad(box, line, onDone) {
+  if (!box || !line) return;
+  const dots = Array.prototype.slice.call(box.querySelectorAll('.patdot'));
+  let seq = [], drawing = false;
+  function centerOf(i) {
+    const br = box.getBoundingClientRect(), dr = dots[i].getBoundingClientRect();
+    return [((dr.left + dr.width / 2 - br.left) / br.width) * 236, ((dr.top + dr.height / 2 - br.top) / br.height) * 236];
+  }
+  function redraw(px, py) {
+    dots.forEach((d, i) => d.classList.toggle('on', seq.indexOf(i) >= 0));
+    const pts = seq.map((i) => { const c = centerOf(i); return c[0].toFixed(1) + ',' + c[1].toFixed(1); });
+    if (drawing && px != null && seq.length) {
+      const br = box.getBoundingClientRect();
+      pts.push((((px - br.left) / br.width) * 236).toFixed(1) + ',' + (((py - br.top) / br.height) * 236).toFixed(1));
+    }
+    line.setAttribute('points', pts.join(' '));
+  }
+  function hit(x, y) {
+    for (let i = 0; i < dots.length; i++) {
+      const r = dots[i].getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const rad = Math.max(30, r.width * 1.2);
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) return i;
+    }
+    return -1;
+  }
+  function reset() {
+    seq = []; drawing = false;
+    dots.forEach((d) => d.classList.remove('on'));
+    line.setAttribute('points', '');
+  }
+  box.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    drawing = true; seq = [];
+    const h = hit(e.clientX, e.clientY);
+    if (h >= 0) seq.push(h);
+    redraw(e.clientX, e.clientY);
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const h = hit(e.clientX, e.clientY);
+    if (h >= 0 && seq.indexOf(h) < 0) seq.push(h);
+    redraw(e.clientX, e.clientY);
+  });
+  function finish() {
+    if (!drawing) return;
+    drawing = false;
+    const code = seq.join('');
+    redraw();
+    setTimeout(reset, 200);
+    if (code.length >= 4) onDone(code);
+  }
+  box.addEventListener('pointerup', finish);
+  box.addEventListener('pointercancel', finish);
+}
+
+function renderLock(mode) {
+  const m = mode || (hasPattern() ? 'pattern' : 'pin');
   keypadBuf = '';
+  const tabs = '<div class="lock-tabs" id="lkTabs">' +
+    '<button type="button" data-mode="pattern" class="' + (m === 'pattern' ? 'on' : '') + '">〰️ 패턴</button>' +
+    '<button type="button" data-mode="pin" class="' + (m === 'pin' ? 'on' : '') + '">🔢 비밀번호</button></div>';
+  const pinBody =
+    '<div class="dots" id="lkDots"></div>' +
+    '<span class="lk-msg" id="lkMsg" role="status"></span>' +
+    '<div class="keypad" id="lkPad">' +
+      [1,2,3,4,5,6,7,8,9].map((n) => '<button type="button" data-k="' + n + '">' + n + '</button>').join('') +
+      '<button type="button" class="kp-fn" data-k="clear">지우기</button>' +
+      '<button type="button" data-k="0">0</button>' +
+      '<button type="button" class="kp-ok" data-k="ok">확인</button>' +
+    '</div>';
+  const patBody =
+    '<div class="pat-wrap"><div class="patbox" id="lkPatBox">' +
+      '<svg class="patline" viewBox="0 0 236 236" aria-hidden="true"><polyline id="lkPatLine" points="" fill="none" stroke="#1C1B18" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/></svg>' +
+      '<div class="patgrid">' + Array.from({ length: 9 }, () => '<span class="patdot"></span>').join('') + '</div></div>' +
+      '<span class="lk-msg" id="lkMsg" role="status"></span>' +
+      '<p class="pat-note">' + (hasPattern() ? '등록한 패턴을 그려 주세요' : '아직 등록한 패턴이 없어요 · 🔢 비밀번호로 열어 주세요') + '</p></div>';
   openModal(
     '<div class="mhead"><span style="color:var(--seal)">' + SVG.lock + '</span>' +
-      '<div><h2>설정 잠금</h2><div class="v">설정은 비밀번호로 잠겨 있어요</div></div>' +
+      '<div><h2>설정 잠금</h2><div class="v">설정은 잠금으로 열려 있어요</div></div>' +
       '<button class="mclose" type="button" id="mX" aria-label="닫기">✕</button></div>' +
-    '<div class="lock">' +
-      '<span class="lk-t">비밀번호를 눌러 주세요</span>' +
-      '<span class="lk-s">동기화 암호 또는 비상 번호</span>' +
-      '<div class="dots" id="lkDots"></div>' +
-      '<span class="lk-msg" id="lkMsg" role="status"></span>' +
-      '<div class="keypad" id="lkPad">' +
-        [1,2,3,4,5,6,7,8,9].map((n) => '<button type="button" data-k="' + n + '">' + n + '</button>').join('') +
-        '<button type="button" class="kp-fn" data-k="clear">지우기</button>' +
-        '<button type="button" data-k="0">0</button>' +
-        '<button type="button" class="kp-ok" data-k="ok">확인</button>' +
-      '</div>' +
+    '<div class="lock">' + tabs +
+      '<span class="lk-t">' + (m === 'pattern' ? '패턴을 그려 주세요' : '비밀번호를 눌러 주세요') + '</span>' +
+      '<span class="lk-s">' + (m === 'pattern' ? '잊었으면 🔢 비밀번호 · 비상 번호 1004' : '등록한 비밀번호 · 동기화 암호 · 비상 번호') + '</span>' +
+      (m === 'pattern' ? patBody : pinBody) +
       '<span class="lk-hint">잊어버려도 비상 번호 <b>1004</b> 는 늘 열립니다.</span>' +
     '</div>'
   );
   document.getElementById('mX').addEventListener('click', closeModal);
+  document.getElementById('lkTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]');
+    if (b && b.dataset.mode !== m) renderLock(b.dataset.mode);
+  });
+  if (m === 'pattern') {
+    bindPatPad(document.getElementById('lkPatBox'), document.getElementById('lkPatLine'), tryUnlockPattern);
+    return;
+  }
   paintDots();
   document.getElementById('lkPad').addEventListener('click', (e) => {
     const b = e.target.closest('[data-k]');
@@ -1654,12 +1864,145 @@ function tryUnlock() {
   keypadBuf = '';
   renderSettings();
 }
+function tryUnlockPattern(code) {
+  const msg = document.getElementById('lkMsg');
+  if (!hasPattern()) { if (msg) msg.textContent = '등록한 패턴이 없어요 · 🔢 비밀번호로 열어 주세요'; return; }
+  if (String(code) === savedPattern()) { unlocked = true; renderSettings(); return; }
+  if (msg) msg.textContent = '패턴이 맞지 않아요';
+}
+/* 설정 모달의 잠금 줄만 다시 칠한다 — 입력 중이던 시트 주소는 건드리지 않는다 */
+function refreshLockRows() {
+  const pin = savedPin(), pat = savedPattern();
+  const put = (id, text, on) => { const el = document.getElementById(id); if (el) { el.textContent = text; el.classList.toggle('on', !!on); } };
+  put('pinState', pin ? '등록됨 (' + pin.length + '자리)' : '미등록', !!pin);
+  put('patState', pat ? '등록됨 (' + pat.length + '점)' : '미등록', !!pat);
+  const pe = document.getElementById('pinEdit'), pte = document.getElementById('patEdit');
+  if (pe) pe.textContent = pin ? '변경' : '등록';
+  if (pte) pte.textContent = pat ? '다시 그리기' : '패턴 그리기';
+  const pc = document.getElementById('pinClear'), ptc = document.getElementById('patClear');
+  if (pc) pc.hidden = !pin;
+  if (ptc) ptc.hidden = !pat;
+}
+/* 패턴 등록 — 두 번 그려 같을 때만 저장 */
+let patStage = 'draw', patFirst = '';
+function openPatternSetup() {
+  patStage = 'draw'; patFirst = '';
+  document.getElementById('patcard').innerHTML =
+    '<div class="mhead"><div><h2>3×3 패턴</h2><div class="v" id="patStep">4개 이상 점을 이어 그려 주세요</div></div>' +
+      '<button class="mclose" type="button" id="patX" aria-label="닫기">✕</button></div>' +
+    '<div class="lock">' +
+      '<div class="pat-wrap"><div class="patbox" id="patBox">' +
+        '<svg class="patline" viewBox="0 0 236 236" aria-hidden="true"><polyline id="patLine" points="" fill="none" stroke="#1C1B18" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/></svg>' +
+        '<div class="patgrid">' + Array.from({ length: 9 }, () => '<span class="patdot"></span>').join('') + '</div></div>' +
+        '<span class="lk-msg" id="patMsg" role="status"></span>' +
+        '<p class="pat-note">한 번 그린 뒤 한 번 더 그려 확인해요.</p>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('patModal').hidden = false;
+  document.getElementById('patX').addEventListener('click', closePatternSetup);
+  bindPatPad(document.getElementById('patBox'), document.getElementById('patLine'), onPatternDrawn);
+}
+function closePatternSetup() {
+  document.getElementById('patModal').hidden = true;
+  patStage = 'draw'; patFirst = '';
+}
+function onPatternDrawn(code) {
+  const msg = document.getElementById('patMsg'), step = document.getElementById('patStep');
+  if (patStage === 'draw') {
+    patFirst = String(code);
+    patStage = 'confirm';
+    if (step) step.textContent = '확인을 위해 한 번 더 그려 주세요';
+    if (msg) msg.textContent = '';
+    return;
+  }
+  if (String(code) === patFirst) {
+    storageSet(PAT_KEY, patFirst);
+    closePatternSetup();
+    refreshLockRows();
+    toast('패턴을 저장했어요 · 점 ' + patFirst.length + '개');
+    return;
+  }
+  patStage = 'draw'; patFirst = '';
+  if (step) step.textContent = '4개 이상 점을 이어 그려 주세요';
+  if (msg) msg.textContent = '두 번 그린 패턴이 달라요 · 처음부터 다시 그려 주세요';
+}
+/* 학습 기록 초기화 — 배운 한자·어휘·퀴즈 기록·오늘 진행을 깨끗이. 시트가 있으면 빈 기록도 올린다 */
+function resetProgress() {
+  state.learnedChars = [];
+  state.learned = {};
+  state.learnedDays = {};
+  state.quizHistory = {};
+  state.seen = [];
+  state.quiz = { answered: {}, round: 0, finished: false };
+  state.char = null;
+  state.offset = 0;
+  pick = null;
+  save();
+  if (syncCfg().url) { clearTimeout(pushTimer); syncPush(); }
+  renderAll();
+}
+/* 최신 판으로 새로고침 — 서비스워커·캐시만 비우고 학습 기록(localStorage)은 그대로 둔다 */
+async function hardRefresh() {
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+    }
+    if (window.caches && caches.keys) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+    }
+  } catch (e) {}
+  const u = new URL(location.href);
+  u.searchParams.set('fresh', String(Date.now()));
+  location.replace(u.toString());
+}
 function renderSettings() {
   const cfg = syncCfg();
+  const pin = savedPin(), pat = savedPattern();
+  const lc = state.learnedChars.length;
+  const lw = (DATA ? learnedCharList() : []).reduce((n, h) => n + h.words.length, 0);
   openModal(
     '<div class="mhead"><div><h2>설정</h2><div class="v">v' + APP_VERSION + ' · 이 기기에 저장</div></div>' +
       '<button class="mclose" type="button" id="mX" aria-label="닫기">✕</button></div>' +
     '<div class="mbody">' +
+      '<fieldset class="sec"><span class="lg">🔒 잠금 설정</span>' +
+        '<div class="panel">' +
+          '<div class="lockrow"><span class="lk-n">숫자 비밀번호</span>' +
+            '<span class="lk-v' + (pin ? ' on' : '') + '" id="pinState">' + (pin ? '등록됨 (' + pin.length + '자리)' : '미등록') + '</span>' +
+            '<button class="mini" type="button" id="pinEdit">' + (pin ? '변경' : '등록') + '</button>' +
+            '<button class="mini" type="button" id="pinClear"' + (pin ? '' : ' hidden') + '>지우기</button></div>' +
+          '<div class="lockrow"><span class="lk-n">3×3 패턴</span>' +
+            '<span class="lk-v' + (pat ? ' on' : '') + '" id="patState">' + (pat ? '등록됨 (' + pat.length + '점)' : '미등록') + '</span>' +
+            '<button class="mini" type="button" id="patEdit">' + (pat ? '다시 그리기' : '패턴 그리기') + '</button>' +
+            '<button class="mini" type="button" id="patClear"' + (pat ? '' : ' hidden') + '>지우기</button></div>' +
+          '<div class="pinform" id="pinForm" hidden>' +
+            '<label class="fld"><span>새 비밀번호 (숫자 4~8자리)</span>' +
+              '<input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off" spellcheck="false" placeholder="••••"></label>' +
+            '<label class="fld"><span>한 번 더</span>' +
+              '<input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="off" spellcheck="false" placeholder="••••"></label>' +
+            '<div class="links"><button class="mini" type="button" id="pinSave">저장</button>' +
+              '<button class="mini" type="button" id="pinCancel">취소</button></div>' +
+            '<div class="mnote" id="pinMsg"></div>' +
+          '</div>' +
+          '<div class="mnote">설정을 열 때 이 잠금을 먼저 물어요. 비상 번호 <b>1004</b> 는 잊어도 늘 열립니다.' +
+            (cfg.key ? ' 시트 동기화 암호도 잠금 비밀번호로 함께 써요.' : '') + '</div>' +
+        '</div></fieldset>' +
+      '<fieldset class="sec"><span class="lg">🧹 학습 기록 · 새로고침</span>' +
+        '<div class="panel">' +
+          '<div class="links" id="resetRow">' +
+            '<button class="mini" type="button" id="resetProgress">🗑️ 학습 기록 초기화</button>' +
+            '<button class="mini" type="button" id="hardRefresh">🔄 최신 판으로 새로고침</button>' +
+          '</div>' +
+          '<div class="confirm" id="resetConfirm" hidden>' +
+            '<p>배운 한자 <b>' + lc + '자</b> · 어휘 <b>' + lw + '개</b> 와 퀴즈 기록을 모두 지워요.' +
+              (cfg.url ? ' 시트에 연결돼 있어 빈 기록도 시트로 올려요.' : '') + ' 되돌릴 수 없어요.</p>' +
+            '<div class="links"><button class="mini danger" type="button" id="resetYes">지우기</button>' +
+              '<button class="mini" type="button" id="resetNo">취소</button></div>' +
+          '</div>' +
+          '<div class="st-line" id="resetMsg"></div>' +
+          '<div class="mnote">새로고침은 저장된 캐시·서비스워커만 지우고 <b>학습 기록은 그대로</b> 둬요. 새 판이 나왔는데 화면이 그대로일 때 눌러 주세요.</div>' +
+        '</div></fieldset>' +
       '<fieldset class="sec"><span class="lg">☁️ 구글 시트 다기기 동기화</span>' +
         '<div class="panel">' +
           '<label class="fld"><span>Apps Script 웹 앱 URL</span>' +
@@ -1690,6 +2033,66 @@ function renderSettings() {
   document.getElementById('mX').addEventListener('click', closeModal);
   document.getElementById('mDone').addEventListener('click', closeModal);
   document.getElementById('relock').addEventListener('click', () => { unlocked = false; closeModal(); });
+
+  /* ── 잠금 설정 — 비밀번호 ── */
+  document.getElementById('pinEdit').addEventListener('click', () => {
+    const f = document.getElementById('pinForm');
+    f.hidden = false;
+    document.getElementById('pinMsg').textContent = '';
+    document.getElementById('pinNew').value = '';
+    document.getElementById('pinNew2').value = '';
+    document.getElementById('pinNew').focus();
+  });
+  document.getElementById('pinCancel').addEventListener('click', () => {
+    document.getElementById('pinForm').hidden = true;
+    document.getElementById('pinMsg').textContent = '';
+  });
+  document.getElementById('pinSave').addEventListener('click', () => {
+    const a = String(document.getElementById('pinNew').value || '').trim();
+    const b = String(document.getElementById('pinNew2').value || '').trim();
+    const msg = document.getElementById('pinMsg');
+    if (!/^\d{4,8}$/.test(a)) { msg.textContent = '숫자 4~8자리로 정해 주세요'; return; }
+    if (a !== b) { msg.textContent = '두 번 넣은 비밀번호가 달라요'; return; }
+    storageSet(PIN_KEY, a);
+    document.getElementById('pinForm').hidden = true;
+    document.getElementById('pinMsg').textContent = '';
+    document.getElementById('pinNew').value = '';
+    document.getElementById('pinNew2').value = '';
+    refreshLockRows();
+    toast('잠금 비밀번호를 저장했어요');
+  });
+  document.getElementById('pinClear').addEventListener('click', () => {
+    storageSet(PIN_KEY, '');
+    refreshLockRows();
+    toast('잠금 비밀번호를 지웠어요');
+  });
+  /* ── 잠금 설정 — 패턴 ── */
+  document.getElementById('patEdit').addEventListener('click', openPatternSetup);
+  document.getElementById('patClear').addEventListener('click', () => {
+    storageSet(PAT_KEY, '');
+    refreshLockRows();
+    toast('패턴을 지웠어요');
+  });
+  /* ── 학습 기록 초기화 · 최신 판으로 새로고침 ── */
+  document.getElementById('resetProgress').addEventListener('click', () => {
+    document.getElementById('resetConfirm').hidden = false;
+    document.getElementById('resetRow').hidden = true;
+  });
+  document.getElementById('resetNo').addEventListener('click', () => {
+    document.getElementById('resetConfirm').hidden = true;
+    document.getElementById('resetRow').hidden = false;
+  });
+  document.getElementById('resetYes').addEventListener('click', () => {
+    resetProgress();
+    document.getElementById('resetConfirm').hidden = true;
+    document.getElementById('resetRow').hidden = false;
+    document.getElementById('resetMsg').textContent = '✅ 학습 기록을 지웠어요 · 배운 한자 0자 · 어휘 0개';
+  });
+  document.getElementById('hardRefresh').addEventListener('click', () => {
+    const line = document.getElementById('resetMsg');
+    if (line) line.textContent = '🔄 캐시를 지우고 새 판을 불러오는 중…';
+    hardRefresh();
+  });
 
   document.getElementById('sheetSave').addEventListener('click', () => {
     const u = String(document.getElementById('sheetUrlIn').value || '').trim();
