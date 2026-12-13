@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """v1.2.0 서체 준비 — 3차 1안 서예 모던 서체를 실제 앱 assets/ 로 옮깁니다.
 
-- _mock/fonts/HanjaNotoSerif-400.woff2, -700.woff2  → assets/ (한자 189자 서브셋, 굵은 세리프)
+- _mock/fonts/HanjaNotoSerif-400.woff2, -700.woff2  → assets/ (한자 278자 서브셋 · Google Fonts Noto Serif KR 400/700)
 - _mock/fonts/NotoSerifKR-400.woff2, -700.woff2 → 화면에 실제로 쓰는 글자만 서브셋해
   assets/HanSerifKR-400.woff2, -700.woff2 로 저장 (제목·훈음·숫자용)
-- _mock/fonts/YujiBrush.woff2 (Yuji Syuku 서브셋 211자) → assets/fonts/YujiBrush.woff2
+- _mock/fonts/YujiBrush.woff2 (Yuji Syuku 서브셋 278자) → assets/fonts/YujiBrush.woff2
   (붓글씨 서체 — 說 U+8AAA 한 글자만 없어서 HanjaSerif 가 폴백으로 맡습니다)
 
 글자 집합 = index.html 의 모든 글자 + data/hanja-vocab.json 의 모든 문자열 값.
@@ -85,7 +85,7 @@ def main():
     # 기호·그림문자(⚙️ 🔄 ❌ ✅ ✕ ▸ ═ ☁ …)와 변형선택자는 시스템 글꼴이 맡긴다.
     need = {c for c in chars
             if not ('\u4e00' <= c <= '\u9fff')
-            and c not in '「」→'
+            and c not in '「」→〰'
             and unicodedata.category(c) not in ('So', 'Sk', 'Mn', 'Cs', 'Cf')}
     missing = []
     for weight in ('400', '700'):

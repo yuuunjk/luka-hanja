@@ -63,6 +63,10 @@ HUN_OVERRIDE = {
     "與": ("더불", "여"),
     "擧": ("들", "거"),
     "校": ("학교", "교"),
+    # 2바퀴 추가 어휘에서 처음 쓰는 글자
+    "車": ("수레", "차"),    # 사전: 수레 거 → 교과서 표기
+    "常": ("항상", "상"),    # 사전: 떳떳할 상 → 상온·항상
+    "旗": ("깃발", "기"),    # 사전: 기 기 → 뜻이 드러나게
 }
 
 
@@ -119,11 +123,11 @@ def main():
     for w in words:
         by_hanja.setdefault(w["h"], []).append(w)
 
-    # 2) 한자별 어휘 3개
+    # 2) 한자별 어휘 3~6개 — 앞 3개는 1바퀴(1~66일차) 고정, 뒤는 2바퀴부터
     for c, h in hanja_by_char.items():
         n = len(by_hanja.get(c, []))
-        if n != 3:
-            problems.append(f"{c}: 어휘 {n}개 (3개 필요)")
+        if n < 3 or n > 6:
+            problems.append(f"{c}: 어휘 {n}개 (3~6개 필요)")
 
     # 3) 어휘 표기·훈음
     readings_cache = {}
@@ -164,8 +168,20 @@ def main():
     unique_words = len(seen)
     print(f"한자 {len(hanja_by_char)}자 · 어휘 항목 {len(words)}개 · 고유 어휘 {unique_words}개 · "
           f"주제 묶음 {len(days)}개 → 하루 1자 {len(days) * 3}일치")
-    if len(hanja_by_char) < 60 or unique_words < 180:
-        problems.append(f"수량 미달: 한자 {len(hanja_by_char)}자, 고유 어휘 {unique_words}개")
+    if len(hanja_by_char) < 60 or unique_words < 320:
+        problems.append(f"수량 미달: 한자 {len(hanja_by_char)}자, 고유 어휘 {unique_words}개(320개 이상 필요)")
+
+    # 5-1) 1바퀴 어휘 순서 고정 — 각 한자의 앞 3개가 1바퀴 때와 같아야 Day 1~66 이 흔들리지 않는다.
+    snap_path = ROOT / "tools" / "cycle1-words.json"
+    if not snap_path.exists():
+        problems.append("tools/cycle1-words.json 이 없어 1바퀴 어휘 순서를 확인할 수 없음")
+    else:
+        snap = json.loads(snap_path.read_text(encoding="utf-8"))["hanja"]
+        for row in snap:
+            c, want = row["c"], row["words"]
+            got = [w["w"] for w in by_hanja.get(c, [])][:3]
+            if got != want:
+                problems.append(f"{c}: 1바퀴 어휘 순서가 바뀜 — {got} / 기대 {want}")
 
     # 6) 어휘 한글 ↔ 한자음 대조 (표기 오류 점검용, 참고)
     mism = []
@@ -249,6 +265,7 @@ def main():
             "dayCount": len(out_days),
             "hanjaCount": len(out_hanja),
             "wordCount": sum(len(h["words"]) for h in out_hanja),
+            "cycle1WordCount": sum(len(h["words"][:3]) for h in out_hanja),
             "uniqueWordCount": len(seen),
         },
     }
@@ -260,8 +277,8 @@ def main():
     if len(out_days) != len(out_hanja):
         problems.append(f"일차 {len(out_days)}개 / 한자 {len(out_hanja)}자 불일치")
     for h in out_hanja:
-        if len(h["words"]) != 3:
-            problems.append(f"{h['c']}: 출력 어휘 수 {len(h['words'])}")
+        if not 3 <= len(h["words"]) <= 6:
+            problems.append(f"{h['c']}: 출력 어휘 수 {len(h['words'])} (3~6개)")
     for h in out_hanja:
         chars = {x["c"] for x in h["words"][0]["build"]}
         pass

@@ -125,6 +125,8 @@ svg{flex:none}
 .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;white-space:nowrap}
 .eyebrow .dash{width:18px;height:1px;background:#C6B79D;display:block;flex:none}
 .eyebrow .tp{letter-spacing:.02em;color:var(--ink-2)}
+.eyebrow .cyc{font-size:10px;letter-spacing:.05em;color:#8B3A28;background:var(--seal-soft);
+  border-radius:999px;padding:2px 9px;line-height:1.5;white-space:nowrap}
 .hun{font-family:var(--serif);font-size:54px;font-weight:700;letter-spacing:-0.05em;line-height:1.06;margin-top:12px}
 .hun-rule{margin-top:12px;display:block}
 .core{font-size:19px;color:var(--ink-2);line-height:1.58;margin-top:12px;letter-spacing:-0.028em}
@@ -142,6 +144,8 @@ svg{flex:none}
 .sec-head h3 .n{font-family:var(--serif);color:var(--muted);font-weight:400;font-size:15px;margin-left:4px}
 .sec-head .hint{font-size:12px;color:var(--muted);text-align:right}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px;flex:1;align-content:start;min-height:0}
+.grid.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
 .vcard{position:relative;min-height:206px;padding:17px 20px 18px;display:flex;flex-direction:column;min-width:0;
   background:var(--card);border:1px solid var(--line-soft);border-radius:10px}
 .vcard::after{content:'';position:absolute;left:0;top:0;width:34px;height:1px;background:var(--line)}
@@ -592,6 +596,7 @@ svg{flex:none}
   .glyph{font-size:78px;transform:translateY(-1px);margin-left:0}
   .eyebrow{font-size:9px;letter-spacing:.1em;gap:4px;white-space:normal;line-height:1.4}
   .eyebrow .dash{width:10px}
+  .eyebrow .cyc{display:none}
   .hun{font-size:25px;margin-top:6px;letter-spacing:-0.045em}
   .hun-rule{display:none}
   .core{font-size:13px;line-height:1.5;margin-top:5px;letter-spacing:-0.02em}
@@ -836,7 +841,7 @@ const BRUSH_RULE = '<svg class="hun-rule" width="126" height="7" viewBox="0 0 12
 function baseState() {
   return {
     v: 2, date: todayStr(), seen: [], learned: {}, learnedChars: [],
-    learnedDays: {}, quizHistory: {}, tab: 'home', char: null,
+    learnedDays: {}, quizHistory: {}, tab: 'home', char: null, today: null,
     offset: 0, subject: '전체', quiz: { answered: {}, round: 0, finished: false }, savedAt: 0
   };
 }
@@ -859,8 +864,10 @@ function loadState() {
       merged.date = todayStr();
       merged.seen = [];
       merged.offset = 0;
+      merged.today = null;
       merged.quiz = { answered: {}, round: 0, finished: false };
     }
+    if (merged.today && (typeof merged.today !== 'object' || !Array.isArray(merged.today.words))) merged.today = null;
     if (!SUBJ.includes(merged.subject)) merged.subject = '전체';
     return merged;
   } catch (e) { return base; }
@@ -870,18 +877,16 @@ let DATA = null, HANJA = {}, WORDS = [], BY_CHAR = {}, BY_WORD = {};
 let pick = null;      // { qid, idx, correct }
 let searchQ = '';
 
-function save() {
+function saveLocal() {
   state.savedAt = Date.now();
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function save() {
+  saveLocal();
   schedulePush();
 }
 function pad(n) { return String(n).padStart(2, '0'); }
 function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-function todayIndex() {
-  const d = new Date();
-  const t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  return mod(Math.round((t - EPOCH) / 86400000), DATA.days.length);
-}
 function mod(n, m) { return ((n % m) + m) % m; }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function josa(word, type) {
@@ -1012,14 +1017,83 @@ function setTab(tab) {
 }
 function subjMatch(w) { return state.subject === '전체' || w.s === state.subject; }
 function dayOf(w) { return DATA.days[w.day - 1] || DATA.days[0]; }
-function todayDay() { return DATA.days[todayIndex()]; }
-function curDay() { return DATA.days[mod(todayIndex() + state.offset, DATA.days.length)]; }
 function charsOf(day) { return day.hanja.map((c) => HANJA[c]); }
-function recordDay(chars, n) {
+
+/* ---------------- 날짜 · 바퀴(순환) ----------------
+   66일이 한 바퀴. 1바퀴(1~66일차)는 그 글자의 앞 3개 어휘를 그대로 보고,
+   2바퀴부터는 그 글자에서 아직 안 배운 어휘를 최대 3개 꺼낸다.
+   남은 어휘가 없는 글자는 건너뛰고 다음 글자로 간다. */
+function dayNum() {
+  const d = new Date();
+  const t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((t - EPOCH) / 86400000) + 1;   // 1일차 = EPOCH
+}
+function cycleOf(n) { return Math.floor((n - 1) / DATA.days.length) + 1; }
+function slotOf(n) { return mod(n - 1, DATA.days.length); }
+function firstWords(h) { return h.words.slice(0, 3); }
+function unlearnedWords(h, extra) {
+  return h.words.filter((w) => !state.learned[w.w] && !(extra && extra.indexOf(w.w) >= 0));
+}
+/* 그 날짜에 볼 학습 묶음 { cycle, day, char, words, allDone, skipped }
+   extra: 오늘 풀고 나면 배우게 될 어휘 — 내일 미리보기를 오늘 마친 셈으로 계산할 때 */
+function sessionAt(n, extra) {
+  if (!DATA) return null;
+  const C = DATA.days.length;
+  const cycle = cycleOf(n), slot = slotOf(n);
+  if (cycle === 1) {
+    const day = DATA.days[slot], char = HANJA[day.hanja[0]];
+    return { n: n, cycle: 1, day: day, char: char, words: firstWords(char), allDone: false, skipped: false };
+  }
+  for (let k = 0; k < C; k++) {
+    const day = DATA.days[mod(slot + k, C)];
+    const char = HANJA[day.hanja[0]];
+    const rest = unlearnedWords(char, extra);
+    if (rest.length) return { n: n, cycle: cycle, day: day, char: char, words: rest.slice(0, 3), allDone: false, skipped: k > 0 };
+  }
+  return { n: n, cycle: cycle, day: null, char: null, words: [], allDone: true, skipped: false };
+}
+/* 오늘 묶음은 날이 바뀔 때 한 번 정해 두고 그날 내내 그대로 쓴다.
+   (퀴즈를 끝내 '배운 어휘'가 늘면 2바퀴 계산 결과가 달라지기 때문) */
+function ensureToday() {
+  const n = dayNum(), d = todayStr();
+  if (state.today && state.today.date === d && state.today.n === n) return state.today;
+  const s = sessionAt(n);
+  state.today = {
+    date: d, n: n, cycle: s.cycle, skipped: !!s.skipped,
+    c: s.char ? s.char.c : null,
+    words: s.words.map((w) => w.w)
+  };
+  saveLocal();
+  return state.today;
+}
+function todaySession() {
+  const t = ensureToday();
+  const empty = { n: t ? t.n : 0, cycle: t ? t.cycle : 1, day: null, char: null, words: [], allDone: true, skipped: false };
+  if (!DATA || !t || !t.c) return empty;
+  const char = HANJA[t.c];
+  if (!char) return empty;
+  const words = t.words.map((w) => BY_WORD[w]).filter(Boolean);
+  return { n: t.n, cycle: t.cycle, day: DATA.days[char.day - 1], char: char, words: words, allDone: !words.length, skipped: !!t.skipped };
+}
+function curSession() {
+  if (state.offset === 0) return todaySession();
+  const t = todaySession();
+  const pending = t && !t.allDone ? t.words.map((w) => w.w) : [];
+  return sessionAt(dayNum() + state.offset, pending);
+}
+function sessionDone(s) { return !!s && !s.allDone && s.words.length > 0 && s.words.every((w) => state.learned[w.w]); }
+function learnedWordCount() {
+  return Object.keys(state.learned).filter((w) => BY_WORD[w]).length;
+}
+function recordDay(chars, n, words) {
   const d = todayStr();
-  const e = state.learnedDays[d] || (state.learnedDays[d] = { n: n, chars: [], at: 0 });
+  const e = state.learnedDays[d] || (state.learnedDays[d] = { n: n, chars: [], words: [], at: 0 });
   e.n = n; e.at = Date.now();
   chars.forEach((c) => { if (!e.chars.includes(c)) e.chars.push(c); });
+  if (Array.isArray(words)) {
+    if (!Array.isArray(e.words)) e.words = [];
+    words.forEach((w) => { if (!e.words.includes(w)) e.words.push(w); });
+  }
 }
 /* 화면을 열어 본 표시(오늘 진행 점)만 남긴다.
    배운 한자·배운 어휘·배운 날짜는 말뜻 퀴즈를 끝냈을 때만 올라간다. */
@@ -1029,18 +1103,15 @@ function markSeen(c) {
   state.seen.push(c);
   save();
 }
-/* 말뜻 퀴즈 3문제를 끝낸 날에만 부른다 */
+/* 말뜻 퀴즈를 끝낸 날에만 부른다 — 오늘 화면에 나온 어휘만 배운 것으로 올린다. */
 function registerLearned() {
   if (!DATA) return;
-  const day = todayDay();
-  const chars = charsOf(day).map((h) => h.c);
-  chars.forEach((c) => {
-    if (!state.learnedChars.includes(c)) state.learnedChars.push(c);
-    (BY_CHAR[c] || []).forEach((w) => { state.learned[w.w] = true; });
-  });
-  recordDay(chars, day.n);
+  const s = todaySession();
+  if (!s || s.allDone || !s.char) return;
+  if (!state.learnedChars.includes(s.char.c)) state.learnedChars.push(s.char.c);
+  s.words.forEach((w) => { state.learned[w.w] = true; });
+  recordDay([s.char.c], s.day.n, s.words.map((w) => w.w));
 }
-function seenToday() { return charsOf(todayDay()).filter((h) => state.seen.includes(h.c)); }
 function recordQuiz() {
   if (!DATA) return;
   const order = quizOrder();
@@ -1075,40 +1146,49 @@ function renderAll() {
 }
 function renderHeader() {
   const done = learnedToday();
+  const s = todaySession();
+  document.getElementById('todayPill').hidden = !!(s && s.allDone);
   document.getElementById('pillN').textContent = done;
   const dots = document.getElementById('pillDots').children;
   for (let i = 0; i < dots.length; i++) dots[i].className = i < done ? 'on' : '';
   document.getElementById('learnedN').textContent = state.learnedChars.length;
 }
-function learnedToday() { return charsOf(todayDay()).filter((h) => state.learnedChars.includes(h.c)).length; }
+function learnedToday() { return sessionDone(todaySession()) ? 1 : 0; }
 
-/* ---------------- 오늘의 한자 (하루 1자) ---------------- */
-function curChar() { return HANJA[curDay().hanja[0]]; }
-
+/* ---------------- 오늘의 한자 (하루 1자 · 2바퀴부터 남은 어휘) ---------------- */
 function renderHome() {
-  const day = curDay();
+  renderHeader();
+  const s = curSession();
   const preview = state.offset !== 0;
-  const sel = curChar();
+  const hint = document.querySelector('#view-home .sec-head .hint');
+  if (hint) hint.hidden = false;
+  if (!s || s.allDone) { renderHomeDone(s); return; }
+  const day = s.day, sel = s.char, cards = s.words, cyc = s.cycle;
   if (!preview) markSeen(sel.c);
   state.char = sel.c;
-
-  const cards = sel.words;
   document.getElementById('focusGlyph').textContent = sel.c;
 
-  // 가운데 줄 — 오늘의 한자 · N일차 · 주제 (오른쪽 주제 구역은 없음)
-  const head = '<div class="eyebrow"><span class="dash" aria-hidden="true"></span>' +
+  // 가운데 줄 — 오늘의 한자 · N일차 · 주제 (2바퀴부터는 바퀴 표시를 함께)
+  const badge = cyc > 1 ? '<span class="cyc">' + cyc + '바퀴 · 남은 어휘</span>' : '';
+  const head = '<div class="eyebrow">' + badge + '<span class="dash" aria-hidden="true"></span>' +
     (preview ? '내일의 한자' : '오늘의 한자') + ' · ' + day.n + '일차 · <span class="tp">' + esc(day.t) + '</span></div>';
   const body = '<h2 class="hun">' + esc(sel.hun + ' ' + sel.eum) + '</h2>' + BRUSH_RULE +
     '<p class="core"><em class="mark">' + esc(sel.core) + '</em></p>';
-  const foot = '<div class="meta"><span>이 글자로 만든 어휘 <b>' + cards.length + '개</b></span>' +
+  const foot = '<div class="meta">' + (cyc > 1
+      ? '<span>이 글자 어휘 <b>' + sel.words.length + '개</b></span><span class="dot" aria-hidden="true"></span>' +
+        '<span>이번에 새로 <b>' + cards.length + '개</b></span>'
+      : '<span>이 글자로 만든 어휘 <b>' + cards.length + '개</b></span>') +
     '<span class="dot" aria-hidden="true"></span><span class="arrow" aria-hidden="true">→</span>' +
     '<span class="words">' + cards.map((w) => esc(w.w)).join(' · ') + '</span></div>';
   document.getElementById('focusText').innerHTML = head + body + foot;
 
-  // 어휘 카드 — 과목과 상관없이 오늘 글자의 어휘 3개
+  // 어휘 카드 — 오늘 볼 어휘(1바퀴 3개 / 2바퀴부터 안 배운 것 최대 3개)
   document.getElementById('secTitle').innerHTML =
-    '이 글자로 만든 교과서 어휘 <span class="n">' + cards.length + '개</span>';
+    (cyc > 1 ? '이번에 새로 배우는 어휘 ' : '이 글자로 만든 교과서 어휘 ') +
+    '<span class="n">' + cards.length + '개</span>';
   const grid = document.getElementById('vocabGrid');
+  grid.classList.toggle('duo', cards.length === 2);
+  grid.classList.toggle('solo', cards.length === 1);
   grid.innerHTML = cards.map((w) => {
     const build = w.build.map((b, i) =>
       (i ? '<span class="plus" aria-hidden="true">+</span>' : '') +
@@ -1125,14 +1205,20 @@ function renderHome() {
   }).join('');
 
   // 아래 — 내일의 글자(조용한 글자 단추) + 말뜻 퀴즈 풀기 (하나뿐인 단추)
-  const nextDay = DATA.days[mod(todayIndex() + 1, DATA.days.length)];
-  const nextChar = HANJA[nextDay.hanja[0]];
+  const nxt = preview ? s : (function () {
+    const pend = s.words.map((w) => w.w);
+    return sessionAt(dayNum() + 1, pend);
+  })();
+  const nx = nxt && !nxt.allDone ? nxt.char : null;
   const act = document.getElementById('homeActions');
   act.innerHTML =
     '<button class="nextup" type="button" data-act="' + (preview ? 'today' : 'nextday') + '"' +
       (preview ? ' aria-label="오늘의 한자로 돌아가기"' : ' aria-label="내일 한자 미리보기"') + '>' +
       (preview ? SVG.back + ' 오늘의 글자' : '내일의 글자') +
-      ' <span class="h" aria-hidden="true">' + nextChar.c + '</span> <b>' + esc(nextChar.hun + ' ' + nextChar.eum) + '</b>' +
+      (nx
+        ? ' <span class="h" aria-hidden="true">' + nx.c + '</span> <b>' + esc(nx.hun + ' ' + nx.eum) + '</b>' +
+          (nxt.cycle > 1 ? ' <span class="bk">' + nxt.cycle + '바퀴</span>' : '')
+        : ' <span class="bk">다 배웠어요</span>') +
       (preview ? ' <span class="bk">돌아가기</span>' : '') +
     '</button>' +
     '<span class="right"><button class="btn primary" type="button" data-act="quiz">말뜻 퀴즈 풀기 ' + SVG.arrow + '</button></span>';
@@ -1142,16 +1228,37 @@ function renderHome() {
     else if (a === 'today') { state.offset = 0; save(); renderHome(); }
     else if (a === 'nextday') { state.offset = 1; save(); renderHome(); }
   }));
+}
 
-  renderHeader();
+/* 모든 어휘를 다 배웠을 때의 화면 */
+function renderHomeDone() {
+  const lc = state.learnedChars.length, lw = learnedWordCount();
+  const hint = document.querySelector('#view-home .sec-head .hint');
+  if (hint) hint.hidden = true;
+  document.getElementById('focusGlyph').textContent = '漢';
+  document.getElementById('focusText').innerHTML =
+    '<div class="eyebrow"><span class="dash" aria-hidden="true"></span>오늘의 한자 · 모든 어휘 정복</div>' +
+    '<h2 class="hun">다 배웠어요</h2>' + BRUSH_RULE +
+    '<p class="core"><em class="mark">66자 교과서 어휘를 모두 배웠어요. 어휘 모아보기에서 다시 볼 수 있어요.</em></p>' +
+    '<div class="meta"><span>배운 한자 <b>' + lc + '자</b></span><span class="dot" aria-hidden="true"></span>' +
+      '<span>배운 어휘 <b>' + lw + '개</b></span></div>';
+  document.getElementById('secTitle').innerHTML = '정복한 어휘 <span class="n">' + lw + '개</span>';
+  const gridDone = document.getElementById('vocabGrid');
+  gridDone.classList.remove('duo', 'solo');
+  gridDone.innerHTML =
+    '<div class="vempty"><b>모든 교과서 어휘를 다 정복했어요!</b>' +
+      '<p>새로 배울 어휘가 더 없어요. 가끔 어휘 모아보기에서 복습해 보세요.</p></div>';
+  const act = document.getElementById('homeActions');
+  act.innerHTML = '<span></span><span class="right"><button class="btn primary" type="button" data-act="vocab">' +
+    SVG.book + ' 어휘 모아보기</button></span>';
+  act.querySelector('[data-act="vocab"]').addEventListener('click', () => setTab('vocab'));
 }
 
 /* ---------------- 말뜻 퀴즈 (한자 조합 → 뜻 고르기) ---------------- */
-/* 오늘의 한자 어휘 3개로만 출제 — 과목 필터(state.subject)는 어휘 모아보기에서만 쓴다 */
+/* 오늘 화면에 나온 어휘로만 출제 — 1바퀴는 3개, 2바퀴부터는 그날 새로 나온 어휘 */
 function quizPool() {
-  const pool = [];
-  charsOf(todayDay()).forEach((h) => h.words.forEach((w) => pool.push(w)));
-  return pool.length ? pool : WORDS.slice();
+  const s = todaySession();
+  return s && !s.allDone ? s.words.slice() : [];
 }
 function quizOrder() {
   const pool = quizPool();
@@ -1221,6 +1328,8 @@ function hanjaText(w, withHun) {
   return w.build.map((b) => '<span class="h">' + b.c + '</span>' + (withHun ? '(' + esc(b.hun + ' ' + b.eum) + ')' : '')).join(' + ');
 }
 function renderQuiz() {
+  const s = todaySession();
+  if (!s || s.allDone) { renderQuizDone(); return; }
   const order = quizOrder();
   const answered = state.quiz.answered;
   const correct = order.filter((q) => answered[q.id] === 'correct').length;
@@ -1368,12 +1477,39 @@ function renderQuiz() {
   renderHanpair(w, q.id in answered || (pick && pick.qid === q.id));
 }
 
+/* 모든 어휘를 다 배웠을 때의 퀴즈 화면 */
+function renderQuizDone() {
+  const lw = learnedWordCount();
+  const qp = document.getElementById('qprog');
+  if (qp) qp.innerHTML = '<span class="lbl">말뜻 퀴즈</span>' +
+    '<div class="big"><b>0</b><span>/ 0문제</span></div>' +
+    '<div class="big-rule"></div><div class="stat"><span>새로 낼 어휘</span><b>0</b></div>';
+  const mp = document.getElementById('qmprog');
+  if (mp) mp.innerHTML = '<b>모든 어휘 정복</b>';
+  const main = document.getElementById('qmain');
+  main.innerHTML =
+    '<section class="q-result">' +
+      '<span class="lbl">말뜻 퀴즈</span>' +
+      '<div class="score"><b>' + lw + '</b><span>개 어휘를 모두 배웠어요</span></div>' +
+      '<p class="msg">새로 낼 문제가 없어요. 가끔 어휘 모아보기에서 복습해 보세요.</p>' +
+      '<div class="acts"><button class="btn primary small" type="button" data-act="vocab">' + SVG.book + ' 어휘 모아보기</button></div>' +
+    '</section>';
+  main.querySelector('[data-act="vocab"]').addEventListener('click', () => setTab('vocab'));
+  renderHanpair(null);
+}
+
 /* 이 문제의 한자 카드 — w가 없으면(결과 화면) 오늘의 한자 */
 function renderHanpair(w, reveal) {
   const hp = document.getElementById('hanpair');
   if (!hp) return;
   if (!w) {
-    const todayChars = charsOf(todayDay());
+    const s = todaySession();
+    const todayChars = s && s.char ? [s.char] : [];
+    if (!todayChars.length) {
+      hp.innerHTML = '<div class="hp-head">오늘의 한자</div>' +
+        '<div class="hp-note">모든 교과서 어휘를 다 배웠어요.</div>';
+      return;
+    }
     hp.innerHTML = '<div class="hp-head">오늘의 한자</div>' +
       todayChars.map((h) => {
         const ok = state.seen.includes(h.c);
@@ -1395,9 +1531,8 @@ function renderHanpair(w, reveal) {
       : '한자 뜻을 하나씩 이어 붙여 보면 답이 보여요.') + '</div>';
 }
 function seenWordCount() {
-  const set = new Set();
-  seenToday().forEach((h) => h.words.forEach((w) => set.add(w.w)));
-  return set.size;
+  const s = todaySession();
+  return s && !s.allDone ? s.words.length : 0;
 }
 
 /* ---------------- 어휘 모아보기 (배운 것만 차곡차곡) ---------------- */
@@ -1408,21 +1543,23 @@ function learnedCharList() {
 function renderVocab() {
   const q = searchQ.toLowerCase();
   const learned = learnedCharList();
-  const learnedWordN = learned.reduce((n, h) => n + h.words.length, 0);
+  const learnedWordN = learnedWordCount();
   const vsum = document.getElementById('vsum');
   const grid = document.getElementById('vgrid');
 
   if (!learned.length) {
     vsum.innerHTML = '지금까지 배운 한자 <b>0자</b> · 어휘 <b>0개</b>';
     grid.innerHTML = '<div class="vempty"><b>아직 모인 어휘가 없어요</b>' +
-      '<p>오늘의 한자를 보고 나면 배운 어휘들이 여기에 차곡차곡 모여요.</p>' +
+      '<p>오늘의 한자를 보고 말뜻 퀴즈를 끝내면 배운 어휘가 여기에 차곡차곡 모여요.</p>' +
       '<button class="btn primary small" type="button" data-act="gohome">' + SVG.book + ' 오늘의 한자 보러 가기</button></div>';
     grid.querySelector('[data-act="gohome"]').addEventListener('click', () => setTab('home'));
     return;
   }
 
+  // 그 글자에서 실제로 배운 어휘만 — 2바퀴에서 더 배우면 4~6개까지 는다
   const groups = learned.map((h) => {
     const words = h.words.filter((w) => {
+      if (!state.learned[w.w]) return false;
       if (!subjMatch(w)) return false;
       if (!q) return true;
       return (w.w + w.h + w.m + h.hun).toLowerCase().includes(q);
@@ -1564,8 +1701,13 @@ function mergeRemote(res) {
     Object.keys(r.learnedDays).forEach((d) => {
       const b = r.learnedDays[d]; if (!b || !Array.isArray(b.chars)) return;
       const a = state.learnedDays[d];
-      if (!a) { state.learnedDays[d] = { n: b.n || 0, chars: b.chars.slice(), at: Number(b.at || 0) }; changed++; return; }
+      const bw = Array.isArray(b.words) ? b.words : [];
+      if (!a) { state.learnedDays[d] = { n: b.n || 0, chars: b.chars.slice(), words: bw.slice(), at: Number(b.at || 0) }; changed++; return; }
       b.chars.forEach((c) => { if (!a.chars.includes(c)) { a.chars.push(c); changed++; } });
+      if (bw.length) {
+        if (!Array.isArray(a.words)) a.words = [];
+        bw.forEach((w) => { if (!a.words.includes(w)) { a.words.push(w); changed++; } });
+      }
       if (!a.n && b.n) a.n = b.n;
       a.at = Math.max(Number(a.at || 0), Number(b.at || 0));
     });
@@ -1933,6 +2075,7 @@ function resetProgress() {
   state.learnedDays = {};
   state.quizHistory = {};
   state.seen = [];
+  state.today = null;
   state.quiz = { answered: {}, round: 0, finished: false };
   state.char = null;
   state.offset = 0;
@@ -1961,7 +2104,7 @@ function renderSettings() {
   const cfg = syncCfg();
   const pin = savedPin(), pat = savedPattern();
   const lc = state.learnedChars.length;
-  const lw = (DATA ? learnedCharList() : []).reduce((n, h) => n + h.words.length, 0);
+  const lw = DATA ? learnedWordCount() : 0;
   openModal(
     '<div class="mhead"><div><h2>설정</h2><div class="v">v' + APP_VERSION + ' · 이 기기에 저장</div></div>' +
       '<button class="mclose" type="button" id="mX" aria-label="닫기">✕</button></div>' +
