@@ -128,7 +128,7 @@ python3 tools/build_fonts.py
 
 ## 검증
 
-`tools/verify.py` — Playwright로 1368×855 · 800×1280 · 412×915 세 뷰포트에서 **101건**
+`tools/verify.py` — Playwright로 1368×855 · 800×1280 · 412×915 세 뷰포트에서 **102건**
 
 - 콘솔/페이지 오류 0, 가로 넘침 0, `overflow:hidden` 잘림 0, 글자 겹침 0, 넘친 요소 0
 - 붓 서체 로드 · 붓으로 그린 `氣`의 잉크 폭이 한자 세리프와 다른지 · `說`이 `HanjaSerif`로 떨어지는지
@@ -146,7 +146,7 @@ python3 tools/build_fonts.py
 ```bash
 LD_LIBRARY_PATH=/workspace/.libs/all:/workspace/.libs/nspr/usr/lib/x86_64-linux-gnu:/workspace/.libs/nss/usr/lib/x86_64-linux-gnu \
   python3 tools/verify.py
-# 101/101 통과 · 스크린샷 10개
+# 102/102 통과 · 스크린샷 10개
 ```
 
 `tools/verify_live.py` — 라이브(`https://yuuunjk.github.io/luka-hanja/`)에서 버전 `1.2.0`·1안 화면(오른쪽 주제 구역·`天` 낙관 없음,
