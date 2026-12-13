@@ -596,7 +596,8 @@ svg{flex:none}
   .glyph{font-size:78px;transform:translateY(-1px);margin-left:0}
   .eyebrow{font-size:9px;letter-spacing:.1em;gap:4px;white-space:normal;line-height:1.4}
   .eyebrow .dash{width:10px}
-  .eyebrow .cyc{display:none}
+  .eyebrow .cyc{display:inline-flex;align-items:center;font-size:8.5px;letter-spacing:0;padding:1px 6px;line-height:1.6}
+  .eyebrow .cs{display:none}
   .hun{font-size:25px;margin-top:6px;letter-spacing:-0.045em}
   .hun-rule{display:none}
   .core{font-size:13px;line-height:1.5;margin-top:5px;letter-spacing:-0.02em}
@@ -693,6 +694,9 @@ svg{flex:none}
   .mbody{padding:13px 15px 15px;gap:12px}
   .mfoot{padding:11px 15px 13px}
   .keypad{max-width:232px}
+}
+@media (max-width:400px){
+  .eyebrow .cyc{display:none}
 }
 @media (max-width:380px){
   .learned{display:none}
@@ -1169,7 +1173,7 @@ function renderHome() {
   document.getElementById('focusGlyph').textContent = sel.c;
 
   // 가운데 줄 — 오늘의 한자 · N일차 · 주제 (2바퀴부터는 바퀴 표시를 함께)
-  const badge = cyc > 1 ? '<span class="cyc">' + cyc + '바퀴 · 남은 어휘</span>' : '';
+  const badge = cyc > 1 ? '<span class="cyc">' + cyc + '바퀴<span class="cs"> · 남은 어휘</span></span>' : '';
   const head = '<div class="eyebrow">' + badge + '<span class="dash" aria-hidden="true"></span>' +
     (preview ? '내일의 한자' : '오늘의 한자') + ' · ' + day.n + '일차 · <span class="tp">' + esc(day.t) + '</span></div>';
   const body = '<h2 class="hun">' + esc(sel.hun + ' ' + sel.eum) + '</h2>' + BRUSH_RULE +
