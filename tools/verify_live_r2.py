@@ -150,7 +150,8 @@ def main():
     ok = sum(1 for c in report['checks'] if c['ok'])
     total = len(report['checks'])
     print(f'\n{ok}/{total} 통과 · 스크린샷 {len(report["shots"])}개')
-    (ROOT / 'tools' / '_report_live_r2.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
+    with open(os.path.join(ROOT, 'tools', '_report_live_r2.json'), 'w', encoding='utf-8') as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=1)
     return 0 if ok == total else 1
 
 
