@@ -87,7 +87,15 @@ python3 tools/build-data.py
 
 스크립트(복붙용): `downloads/hanja_apps-script.txt` (= `downloads/hanja_apps-script.gs`).
 설치 순서는 스크립트 맨 위 주석과 앱 설정 모달의 `처음 연결하는 방법 (4단계)`에 같이 적어 두었습니다.
-(시트 만들기 → 확장 프로그램 → Apps Script → 붙여넣고 `SYNC_KEY` 지정 → 배포: 웹 앱·실행 나·액세스 모든 사용자 → 주소를 앱에 붙여넣기)
+(시트 만들기 → 확장 프로그램 → Apps Script → 붙여넣기 → 배포: 웹 앱·실행 나·액세스 모든 사용자 → 주소를 앱에 붙여넣기)
+
+`SYNC_KEY` 기본값은 **`1004`** 입니다(앱의 비상 번호와 같은 번호). 다른 번호로 바꾸려면 스크립트의 그 한 줄만 고쳐 다시 배포하면 됩니다.
+스크립트 로직은 구글 없이도 확인할 수 있습니다 — 가짜 시트를 붙인 QuickJS로 `doGet`/`doPost`를 실제로 돌립니다.
+
+```bash
+python3 tools/test_appsscript.py
+# 21/21 통과  (암호 검증 · ping/pull/push/sync · 두 기기 합집합 병합 · 퀴즈 correct 우선 · JSONP · 셀 한도)
+```
 
 ## PWA
 
