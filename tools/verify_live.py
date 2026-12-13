@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""라이브 페이지 검증 — 하늘천 따지 v1.1.0 (r2).
+"""라이브 페이지 검증 — 하늘천 따지 v1.1.0 (r3).
 
 이름·부제(하루 1자)·알약·복건 도령·하루 1자 화면·퀴즈 3문제·배운 어휘만 모아보기·
-서비스 워커 캐시(r2) 확인, 1368×855 / 800×1280 / 412×915 배치와 스크린샷.
+서비스 워커 캐시(r3) 확인, 1368×855 / 800×1280 / 412×915 배치와 스크린샷,
+말뜻 퀴즈 위 정렬(사이드바·문제 컬럼 상단 라인 일치) 확인.
 """
 import json
 import os
@@ -103,7 +104,7 @@ with sync_playwright() as p:
             check('설치 버튼 없음', info['installBtn'] is False)
             check('도령: 복건 모자 띠', '#3E5482' in info['sym'])
             check('도령: 댕기 없음', 'cx="32" cy="17"' not in info['sym'])
-            check('캐시 r2', info['cache'] == 'hanja-maltteut-v1.1.0-r2', v=info['cache'])
+            check('캐시 r3', info['cache'] == 'hanja-maltteut-v1.1.0-r3', v=info['cache'])
             check('도령 캐릭터 2곳', info['uses'] == 2, v=info['uses'])
 
         audit = page.evaluate(AUDIT)
@@ -112,8 +113,8 @@ with sync_playwright() as p:
         check(f'{tag}: 오늘의 한자 1자', info['glyph'] == TODAY['hanja'][0], got=info['glyph'], want=TODAY['hanja'][0])
         check(f'{tag}: 어휘 카드 3개', info['cards'] == TODAY_WORDS, cards=info['cards'])
 
-        shot(page, {'1368': 'hanja_v110r2_home_1368.png',
-                    '412': 'hanja_v110r2_home_412.png'}.get(tag, f'_live_home_{tag}.png'))
+        shot(page, {'1368': 'hanja_v110r3_home_1368.png',
+                    '412': 'hanja_v110r3_home_412.png'}.get(tag, f'_live_r3_home_{tag}.png'))
 
         # 내일 한자 미리보기 → 오늘로
         page.locator('#homeActions [data-act="nextday"]').click()
@@ -131,10 +132,43 @@ with sync_playwright() as p:
         check(f'{tag}: 보기 4개', page.locator('#qmain .options .opt').count() == 4)
         tiles = page.locator('#qmain .qcard .qt').all_inner_texts()
         check(f'{tag}: 한자 조합 카드', len(tiles) >= 2, tiles=tiles)
+        top = page.evaluate("""() => {
+          const t = (s) => { const e = document.querySelector(s); if (!e) return null;
+            const b = e.getBoundingClientRect(); return b.width || b.height ? Math.round(b.top) : null; };
+          const rail = document.querySelector('.q-rail');
+          const vis = !!rail && rail.getBoundingClientRect().width > 0;
+          return {rail: vis ? t('.q-rail') : null, prog: vis ? t('#qprog') : null,
+                  main: t('#qmain'), head: t('.q-head')};
+        }""")
+        check(f'{tag}: 퀴즈 위 정렬(문제 컬럼 상단 여백 0)', top['head'] == top['main'], **top)
+        if top['rail'] is not None:
+            check(f'{tag}: 퀴즈 위 정렬(사이드바·문제 상단 라인 일치)',
+                  top['rail'] == top['main'] and top['prog'] == top['head'], **top)
         if tag == '1368':
-            shot(page, 'hanja_v110r2_quiz_1368.png')
+            shot(page, 'hanja_v110r3_quiz_1368.png')
+        if tag == '412':
+            shot(page, 'hanja_v110r3_quiz_412.png')
         audit = page.evaluate(AUDIT)
         check(f'{tag}: 퀴즈 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
+
+        page.locator('#qmain .options .opt').first.click()
+        page.wait_for_timeout(300)
+        check(f'{tag}: 해설 열림', page.locator('#qmain .feedback').count() == 1)
+        top2 = page.evaluate("""() => {
+          const t = (s) => { const e = document.querySelector(s); if (!e) return null;
+            const b = e.getBoundingClientRect(); return b.width || b.height ? Math.round(b.top) : null; };
+          const rail = document.querySelector('.q-rail');
+          const vis = !!rail && rail.getBoundingClientRect().width > 0;
+          return {rail: vis ? t('.q-rail') : null, prog: vis ? t('#qprog') : null,
+                  main: t('#qmain'), head: t('.q-head')};
+        }""")
+        check(f'{tag}: 해설 열려도 위 정렬 유지',
+              top2['head'] == top2['main'] == top['head'] and
+              (top2['rail'] is None or top2['rail'] == top2['main']), **top2)
+        if tag == '1368':
+            shot(page, 'hanja_v110r3_quiz_answered_1368.png')
+        audit = page.evaluate(AUDIT)
+        check(f'{tag}: 퀴즈 해설 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
 
         # 어휘 모아보기 — 배운 것만
         page.click('[data-tab="home"]')
@@ -145,7 +179,7 @@ with sync_playwright() as p:
         groups = page.locator('.vgroup').count()
         check(f'{tag}: 모아보기 = 배운 한자만', '지금까지 배운 한자 1자' in vsum and groups == 1, vsum=vsum, groups=groups)
         if tag == '1368':
-            shot(page, 'hanja_v110r2_vocab_1368.png')
+            shot(page, 'hanja_v110r3_vocab_1368.png')
         audit = page.evaluate(AUDIT)
         check(f'{tag}: 모아보기 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
         ctx.close()

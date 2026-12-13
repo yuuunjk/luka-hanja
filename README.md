@@ -63,7 +63,7 @@ python3 tools/build-data.py
 ## PWA
 
 - `manifest.webmanifest` — 이름 `하늘천 따지`, `orientation`을 넣지 않아 **기기 설정(세로 고정 등)을 그대로 따릅니다.**
-- `sw.js` — 앱 셸·데이터·폰트·아이콘을 캐시해 오프라인에서도 열립니다. (캐시 이름 `hanja-maltteut-v1.1.0-r2`)
+- `sw.js` — 앱 셸·데이터·폰트·아이콘을 캐시해 오프라인에서도 열립니다. (캐시 이름 `hanja-maltteut-v1.1.0-r3`)
 - 아이콘: `icons/icon-512.png`, `icons/icon-192.png`, `icons/icon-maskable-512.png`, `icons/apple-touch-icon.png`
   — 서당 책·붓 원본(`downloads/hanja_icon_opt2.png`)의 검정 둥근 모서리를 한지 바탕으로 메우고 4종을 다시 뽑습니다.
   (책·붓 아이콘은 도령 캐릭터와 함께 쓰는 앱 아이콘으로 그대로 둡니다.)
@@ -97,18 +97,20 @@ python3 tools/build_fonts.py
 - 오늘의 한자 1자 → 어휘 3개 → 도령 안내 줄 → `내일 한자 미리보기` → `오늘의 한자로`
 - 말뜻 퀴즈: 한자 조합 카드(+훈음), 보기 4개가 모두 '뜻'인지·중복 없는지, 정답/오답 해설·예문·비교표,
   3문제 → 3/3 결과 → 다시 풀기, 과목 필터를 고르면 문제 수도 줄어드는지
+- 말뜻 퀴즈 **위 정렬**: 사이드바와 문제 컬럼의 위쪽 라인이 같고('1번째 문제' 라벨 = 왼쪽 카드 위), 해설이 열려도 위가 밀리지 않는지
 - 어휘 모아보기: **배운 한자만** 남는지, 0개일 때 안내+`오늘의 한자 보러 가기` 버튼, 검색, 이틀치 누적
 - 새로고침 유지, 날짜가 바뀌면 오늘 진행만 초기화되고 `learnedChars`는 남는지
-- 서비스 워커 캐시(`hanja-maltteut-v1.1.0-r2`) + 오프라인 새로고침
+- 서비스 워커 캐시(`hanja-maltteut-v1.1.0-r3`) + 오프라인 새로고침
 
 ```bash
 LD_LIBRARY_PATH=/workspace/sysroot/usr/lib/x86_64-linux-gnu python3 tools/verify.py
-# 검사 153건 · 실패 0건 · 배치문제 0건 · 오류 0건
+# 검사 160건 · 실패 0건 · 배치문제 0건 · 오류 0건
 ```
 
-`tools/verify_live.py` — 라이브(`https://yuuunjk.github.io/luka-hanja/`)에서 같은 이름·부제·복건 도령·캐시(r2)·퀴즈 3문제·
-배운 어휘만 모아보기를 확인하고 세 뷰포트 스크린샷(`downloads/hanja_v110r2_home_1368.png`,
-`hanja_v110r2_quiz_1368.png`, `hanja_v110r2_vocab_1368.png`, `hanja_v110r2_home_412.png`)을 남깁니다.
+`tools/verify_live.py` — 라이브(`https://yuuunjk.github.io/luka-hanja/`)에서 같은 이름·부제·복건 도령·캐시(r3)·퀴즈 3문제·
+퀴즈 위 정렬·배운 어휘만 모아보기를 확인하고 세 뷰포트 스크린샷(`downloads/hanja_v110r3_home_1368.png`,
+`hanja_v110r3_quiz_1368.png`, `hanja_v110r3_quiz_answered_1368.png`, `hanja_v110r3_quiz_412.png`,
+`hanja_v110r3_vocab_1368.png`, `hanja_v110r3_home_412.png`)을 남깁니다.
 
 ## 버전
 
@@ -117,3 +119,4 @@ LD_LIBRARY_PATH=/workspace/sysroot/usr/lib/x86_64-linux-gnu python3 tools/verify
 | v1.0.0 | 첫 배포 — 22일치·66자·198어휘, 오늘의 한자·말뜻 퀴즈·어휘 모아보기 |
 | **v1.1.0** | 이름 `하늘천 따지`, 서당 2차 디자인(한지·쪽빛·황토), 꼬마 도령 캐릭터, 설치 버튼 제거, **한자 조합 → 말뜻 고르기**로 퀴즈 전면 개편, 한자 세리프 굵기 분리 |
 | v1.1.0 r2 | **복건(도령 모자) 쓴 도령**으로 캐릭터 교체, **하루 1자** 구성(66일치)과 부제·알약 정리, 왼쪽 레일을 오늘의 한자 요약·진행도·퀴즈 바로가기로 재구성, 퀴즈 **3문제**, 어휘 모아보기를 **배운 것만 누적**으로 변경 |
+| v1.1.0 r3 | **말뜻 퀴즈 화면 배치 정리** — 오른쪽 문제 컬럼의 세로 가운데 정렬을 걷어 **위쪽 여백 0**, 왼쪽 사이드바 카드 3개도 위에서부터 차례로 쌓아 `말뜻 퀴즈 · 오늘 3문제`와 `1번째 문제` 라벨의 위쪽 라인을 맞춤(해설이 열린 뒤에도 위가 밀리지 않음). 세로·폰 배치도 같은 기준 |
