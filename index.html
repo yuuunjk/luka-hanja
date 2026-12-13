@@ -451,7 +451,8 @@ svg{flex:none}
   .brand h1{font-size:18px;letter-spacing:-0.05em}
   .brand .sub{display:none}
   .bar-r{gap:7px}
-  .learned{display:none}
+  .learned{display:block;font-size:10px;letter-spacing:0;color:#8B8170}
+  .learned b{font-size:11px}
   .today{height:28px;padding:0 10px;gap:6px}
   .today .lbl{font-size:9.5px}
   .today .num b{font-size:12px}
@@ -572,6 +573,9 @@ svg{flex:none}
   .mbody{padding:13px 15px 15px;gap:12px}
   .mfoot{padding:11px 15px 13px}
   .keypad{max-width:232px}
+}
+@media (max-width:380px){
+  .learned{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -1674,6 +1678,7 @@ function renderSettings() {
             '<div class="mbox">1. 구글 드라이브에서 새 스프레드시트를 만들어요.<br>' +
             '2. 그 시트에서 <b>확장 프로그램 → Apps Script</b> 를 열고, 받은 스크립트(<b>hanja_apps-script</b>)를 통째로 붙여넣고 저장해요.<br>' +
             '3. <b>배포 → 새 배포 → 웹 앱</b>, 실행은 <b>나</b>, 액세스는 <b>모든 사용자</b>. 나온 주소(…/exec)를 복사해요.<br>' +
+            '<span style="color:#8B8170">이미 배포한 스크립트라면 <b>배포 → 배포 관리</b> 에서 웹 앱 URL을 복사하면 돼요.</span><br>' +
             '4. 그 주소를 위 칸에 붙여넣고 <b>[연결 저장] → [🔄 지금 동기화]</b>. 스크립트에 암호를 적었다면 같은 암호도 넣어요.</div>' +
           '</details>' +
         '</div></fieldset>' +

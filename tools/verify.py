@@ -194,6 +194,11 @@ def main():
             check(f'{name} 붓글씨 실제 사용(氣 잉크 폭 다름)', abs(f['wBrush'] - f['wSerif']) > 3, wBrush=f['wBrush'], wSerif=f['wSerif'])
             check(f'{name} 說은 HanjaSerif 폴백', abs(f['wShuoStack'] - f['wShuoSerif']) < 1.0, stack=f['wShuoStack'], serif=f['wShuoSerif'], fallback=True)
             check(f'{name} 히어로 글리프', page.inner_text('#focusGlyph') == TODAY_CHAR['c'], got=page.inner_text('#focusGlyph'))
+            if name == '412':
+                hdr = page.evaluate("""() => ({disp: getComputedStyle(document.querySelector('.learned')).display,
+                  text: document.querySelector('.learned').textContent.replace(/\\s+/g, ' ').trim(),
+                  right: +document.querySelector('.gear').getBoundingClientRect().right.toFixed(0)})""")
+                check('412 헤더 — 배운 한자 N / 66자 보임', hdr['disp'] != 'none' and hdr['text'].endswith('/ 66자') and hdr['right'] <= 412, **hdr)
             if name == '1368':
                 shot(page, 'hanja_v120_home_1368.png')
                 main_ctx, main_page = ctx, page
