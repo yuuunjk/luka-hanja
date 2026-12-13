@@ -515,9 +515,9 @@ svg{flex:none}
 
   <nav class="tabbar" aria-label="학습 화면">
     <div class="tabs" role="tablist" aria-label="화면 고르기">
-      <button class="tab on" data-tab="home" role="tab" aria-selected="true" type="button">오늘의 한자</button>
-      <button class="tab" data-tab="quiz" role="tab" aria-selected="false" type="button">말뜻 퀴즈</button>
-      <button class="tab" data-tab="vocab" role="tab" aria-selected="false" type="button">어휘 모아보기</button>
+      <button class="tab on" data-tab="home" role="tab" aria-selected="true" aria-controls="view-home" type="button">오늘의 한자</button>
+      <button class="tab" data-tab="quiz" role="tab" aria-selected="false" aria-controls="view-quiz" type="button">말뜻 퀴즈</button>
+      <button class="tab" data-tab="vocab" role="tab" aria-selected="false" aria-controls="view-vocab" type="button">어휘 모아보기</button>
     </div>
     <div class="filters" id="filters" role="group" aria-label="과목 필터">
       <span class="lbl">과목</span>
@@ -529,7 +529,7 @@ svg{flex:none}
     </div>
   </nav>
 
-  <main class="view home on" id="view-home" role="tabpanel" aria-label="오늘의 한자">
+  <section class="view home on" id="view-home" role="tabpanel" aria-label="오늘의 한자">
     <aside class="rail">
       <section class="panel rail-card">
         <div class="rail-head">
@@ -556,9 +556,9 @@ svg{flex:none}
       <div id="doneline"></div>
       <div class="actions" id="homeActions"></div>
     </div>
-  </main>
+  </section>
 
-  <main class="view quiz" id="view-quiz" role="tabpanel" aria-label="말뜻 퀴즈" hidden>
+  <section class="view quiz" id="view-quiz" role="tabpanel" aria-label="말뜻 퀴즈" hidden>
     <div class="q-mobile-prog" id="qmprog"></div>
     <aside class="q-rail">
       <section class="panel qprog" id="qprog"></section>
@@ -573,9 +573,9 @@ svg{flex:none}
       <section class="panel hanpair" id="hanpair"></section>
     </aside>
     <div class="q-main" id="qmain"></div>
-  </main>
+  </section>
 
-  <main class="view vocab" id="view-vocab" role="tabpanel" aria-label="어휘 모아보기" hidden>
+  <section class="view vocab" id="view-vocab" role="tabpanel" aria-label="어휘 모아보기" hidden>
     <div class="vhead">
       <div>
         <h2>어휘 모아보기</h2>
@@ -592,7 +592,7 @@ svg{flex:none}
     <div class="vbody" id="vbody">
       <div class="vgrid" id="vgrid"></div>
     </div>
-  </main>
+  </section>
 </div>
 
 <script>
