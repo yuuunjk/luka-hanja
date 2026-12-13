@@ -124,11 +124,19 @@ def main():
                        interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LANCZOS4).astype(np.float32)
     o = (side - new_side) // 2
     # 배경 = 그림이 없는 위쪽 한지 띠를 거울 타일로 이어 붙인 뒤, 붙일 그림 테두리 색에 톤을 맞춘다
-    strip = square[8:120, 80:1070].astype(np.float32)
+    strip = square[1046:1140, 70:1080].astype(np.float32)
+    med = np.median(strip.reshape(-1, 3), axis=0)
+    spot = (np.linalg.norm(strip - med, axis=2) > 9).astype(np.uint8)
+    spot = cv2.dilate(spot, np.ones((7, 7), np.uint8))
+    strip = cv2.inpaint(strip.astype(np.uint8), spot, 6, cv2.INPAINT_TELEA).astype(np.float32)
     ty = np.concatenate([strip, strip[::-1]], axis=0)
     ty = np.concatenate([ty, ty[::-1]], axis=0)
     tiled = np.concatenate([np.concatenate([ty] * 2, axis=1)] * 2, axis=0)
-    bg = cv2.resize(tiled, (side, side), interpolation=cv2.INTER_LINEAR)
+    # 낮은 주파수(그림자·반복 이음)는 지우고 종이 결만 남긴다
+    low = cv2.GaussianBlur(tiled, (0, 0), 26)
+    hf = tiled - low
+    hf = hf - cv2.GaussianBlur(hf, (0, 0), 24)
+    bg = cv2.resize(low + hf, (side, side), interpolation=cv2.INTER_LINEAR)
     c_ring = small[: int(new_side * 0.05)].reshape(-1, 3).mean(axis=0)
     c_bg = bg[o:o + int(new_side * 0.05)].reshape(-1, 3).mean(axis=0)
     bg = np.clip(bg + (c_ring - c_bg), 0, 255)

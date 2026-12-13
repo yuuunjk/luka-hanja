@@ -50,8 +50,17 @@ python3 tools/build-data.py
 ## PWA
 
 - `manifest.webmanifest` — `orientation`을 넣지 않아 **기기 설정(세로 고정 등)을 그대로 따릅니다.**
-- `sw.js` — 앱 셸·데이터·폰트·아이콘을 캐시해 오프라인에서도 열립니다.
+- `sw.js` — 앱 셸·데이터·폰트·아이콘을 캐시해 오프라인에서도 열립니다. (캐시 이름 `hanja-maltteut-v1.0.0-r2`)
+- **📲 앱 설치** — 헤더 우측 버튼. `beforeinstallprompt`가 잡히면 그대로 설치 창을 열고, 아직 안 뜨면
+  브라우저별 짧은 안내(크롬·엣지 ⋮ → 현재 페이지 추가 / 앱 설치, 삼성 인터넷 ≡ → 페이지 추가, iOS 사파리 공유 → 홈 화면에 추가)를
+  토스트로 띄웁니다. `display-mode: standalone`으로 실행 중이면 버튼을 숨깁니다.
 - 아이콘: `icons/icon-512.png`, `icons/icon-192.png`, `icons/icon-maskable-512.png`, `icons/apple-touch-icon.png`
+  — 서당 책·붓 원본(`downloads/hanja_icon_opt2.png`)의 검정 둥근 모서리를 한지 바탕으로 메우고 4종을 다시 뽑습니다.
+  maskable은 안전 영역(중앙 80% 원) 안에 그림이 들어오도록 축소합니다.
+
+```bash
+python3 tools/make_icons.py   # 아이콘 4종 재생성
+```
 - 폰트: 부산단디고딕 3종(UI) + 한자 세리프 서브셋(`assets/HanjaSerif.woff2`, 수록 글자만).
 
 ## 검증
