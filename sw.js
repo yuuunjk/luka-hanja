@@ -1,6 +1,6 @@
-/* 한자 말뜻 탐험 — 오프라인 캐시 (v1.0.0 · r2) */
-/* r2: 서당 아이콘 4종 교체 → 캐시 새로 채움 */
-const CACHE = 'hanja-maltteut-v1.0.0-r2';
+/* 하늘천 따지 — 오프라인 캐시 (v1.1.0 · r1) */
+/* r1: 서당 2차 디자인 · 도령 캐릭터 · 한자 조합 말뜻 퀴즈 개편 → 캐시 새로 채움 */
+const CACHE = 'hanja-maltteut-v1.1.0-r1';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ const ASSETS = [
   './assets/BusanDandiL.woff2',
   './assets/BusanDandiM.woff2',
   './assets/BusanDandiB.woff2',
-  './assets/HanjaSerif.woff2',
+  './assets/HanSerifKR-400.woff2',
+  './assets/HanSerifKR-700.woff2',
+  './assets/HanjaNotoSerif-400.woff2',
+  './assets/HanjaNotoSerif-700.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
