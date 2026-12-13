@@ -959,13 +959,21 @@ function quizPool() {
   if (!pool.length) pool = WORDS.slice();
   return pool;
 }
+function canBlank(w) {
+  const i = w.e.indexOf(w.w);
+  if (i < 0) return false;
+  const next = w.e[i + w.w.length] || '';
+  if (!next) return true;
+  if (/[\s,.!?'"’”)]/.test(next)) return true;
+  return '이가은는을를에의도만과와께'.includes(next);
+}
 function quizOrder() {
   const pool = quizPool();
   const r = rng(hash(todayStr() + '|' + state.subject + '|' + state.quiz.round));
   const arr = shuffle(pool.slice(), r);
   const n = Math.min(5, arr.length);
   return arr.slice(0, n).map((w) => {
-    const type = (hash(w.w) % 2 === 0) ? 'blank' : 'build';
+    const type = (canBlank(w) && hash(w.w) % 2 === 0) ? 'blank' : 'build';
     return { id: w.w + '|' + type, w, type };
   });
 }
