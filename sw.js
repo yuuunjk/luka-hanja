@@ -1,5 +1,5 @@
-/* 한자 말뜻 탐험 — 오프라인 캐시 (v1.0.0) */
-const CACHE = 'hanja-maltteut-v1.0.0';
+/* 한자 말뜻 탐험 — 오프라인 캐시 (v1.0.0 · r2) */
+const CACHE = 'hanja-maltteut-v1.0.0-r2';
 const ASSETS = [
   './',
   './index.html',

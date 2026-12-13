@@ -10,6 +10,9 @@
 <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한자 말뜻">
+<meta name="application-name" content="한자 말뜻">
 <style>
 @font-face{font-family:'BusanDandiGothic';src:url('assets/BusanDandiL.woff2') format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'BusanDandiGothic';src:url('assets/BusanDandiM.woff2') format('woff2');font-weight:500;font-display:swap}
@@ -60,6 +63,17 @@ svg{flex:none}
 .dots i.w{background:var(--clay)}
 .icon-btn{width:36px;height:36px;border-radius:12px;background:var(--card);border:1px solid var(--line);
   display:grid;place-items:center;color:var(--ink-2)}
+.install-btn{height:36px;padding:0 13px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;
+  transition:background .18s,border-color .18s,color .18s}
+.install-btn .ib-ico{font-size:13px;line-height:1}
+.install-btn.ready{background:var(--sage);border-color:var(--sage-line);color:var(--green-deep);font-weight:700}
+.install-btn:active{transform:translateY(1px)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);z-index:60;
+  max-width:min(520px,calc(100vw - 32px));padding:11px 16px;border-radius:12px;background:#2E261E;color:#FBF6EC;
+  font-size:13px;line-height:1.5;text-align:center;word-break:keep-all;box-shadow:0 10px 26px rgba(46,38,30,.2);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
 .tabbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 40px;border-bottom:1px solid var(--line-soft)}
 .tabs{display:flex;gap:2px;background:var(--card-2);border:1px solid var(--line);border-radius:13px;padding:3px}
@@ -385,13 +399,16 @@ svg{flex:none}
   .appbar{padding:10px 16px 0;height:52px}
   .brand{gap:9px}
   .mark{width:31px;height:31px;border-radius:10px;font-size:16px}
-  .brand h1{font-size:17.5px;letter-spacing:-0.035em}
+  .brand h1{font-size:17.5px;letter-spacing:-0.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand .sub{display:none}
   .count-pill{height:29px;padding:0 10px;gap:6px;border-radius:15px}
   .count-pill .lbl{font-size:10.5px}
   .count-pill .num{font-size:12px}
   .dots i{width:5px;height:5px}
   .icon-btn{display:none}
+  .install-btn{height:29px;padding:0 9px;border-radius:15px;font-size:10.5px;gap:4px}
+  .install-btn .ib-ico{font-size:11px}
+  .toast{bottom:18px;font-size:12.5px;padding:10px 14px}
   .tabbar{padding:7px 16px 0;flex-wrap:wrap;gap:0;border-bottom:0}
   .tabs{width:100%;padding:3px;border-radius:12px;gap:3px}
   .tab{flex:1;justify-content:center;height:32px;padding:0;font-size:12px;gap:4px}
@@ -507,11 +524,16 @@ svg{flex:none}
         <span class="num"><b id="pillN">0</b><i> / 3자</i></span>
         <span class="dots" id="pillDots" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
+      <button class="install-btn" id="btnInstall" type="button" aria-label="앱 설치">
+        <span class="ib-ico" aria-hidden="true">📲</span><span class="ib-txt">앱 설치</span>
+      </button>
       <button class="icon-btn" id="btnVocab" type="button" aria-label="어휘 모아보기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </button>
     </div>
   </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <nav class="tabbar" aria-label="학습 화면">
     <div class="tabs" role="tablist" aria-label="화면 고르기">
@@ -717,7 +739,6 @@ async function boot() {
   if (state.char && !HANJA[state.char]) state.char = null;
   bind();
   renderAll();
-  registerSW();
 }
 
 function bind() {
@@ -749,6 +770,69 @@ function registerSW() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+}
+
+/* ---------------- 앱 설치 ---------------- */
+let installPrompt = null;
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 4200);
+}
+function standalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+    window.navigator.standalone === true;
+}
+function installGuide() {
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document)) {
+    return '사파리 공유 → 홈 화면에 추가를 누르면 앱처럼 열려요';
+  }
+  if (/SamsungBrowser/.test(ua)) {
+    return '삼성 인터넷 메뉴(≡) → 페이지 추가 → 홈 화면에 추가를 눌러 주세요';
+  }
+  return '브라우저 메뉴(⋮) → 현재 페이지 추가 또는 앱 설치를 눌러 주세요';
+}
+function bindInstall() {
+  const btn = document.getElementById('btnInstall');
+  if (!btn) return;
+  const sync = () => { btn.hidden = standalone(); };
+  sync();
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(display-mode: standalone)');
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    btn.classList.add('ready');
+    sync();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    btn.hidden = true;
+    toast('앱을 설치했어요. 홈 화면에서 열 수 있어요');
+  });
+
+  btn.addEventListener('click', async () => {
+    if (standalone()) { btn.hidden = true; return; }
+    if (installPrompt) {
+      installPrompt.prompt();
+      try {
+        const res = await installPrompt.userChoice;
+        if (res && res.outcome === 'accepted') toast('앱을 설치하고 있어요');
+      } catch (err) { /* 사용자가 닫은 경우 */ }
+      installPrompt = null;
+      return;
+    }
+    toast(installGuide());
+  });
 }
 
 /* ---------------- 공통 ---------------- */
@@ -1210,6 +1294,8 @@ function renderVocab() {
 }
 
 /* ---------------- 시작 ---------------- */
+registerSW();
+bindInstall();
 boot();
 })();
 </script>
