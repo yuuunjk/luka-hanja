@@ -162,7 +162,8 @@ def main():
             problems.append(f"어휘 중복: {word} ({', '.join(hs)})")
 
     unique_words = len(seen)
-    print(f"한자 {len(hanja_by_char)}자 · 어휘 항목 {len(words)}개 · 고유 어휘 {unique_words}개 · {len(days)}일치")
+    print(f"한자 {len(hanja_by_char)}자 · 어휘 항목 {len(words)}개 · 고유 어휘 {unique_words}개 · "
+          f"주제 묶음 {len(days)}개 → 하루 1자 {len(days) * 3}일치")
     if len(hanja_by_char) < 60 or unique_words < 180:
         problems.append(f"수량 미달: 한자 {len(hanja_by_char)}자, 고유 어휘 {unique_words}개")
 
@@ -194,10 +195,19 @@ def main():
         for row in mism:
             print("  ", row)
 
-    # 7) 출력 데이터
-    out_hanja = []
-    for d_i, d in enumerate(days, start=1):
+    # 7) 출력 데이터 — 원본의 주제 묶음(3자)을 '하루 1자' 일차로 펼친다
+    out_days = []
+    day_no = 0
+    for d in days:
         for c in d["h"]:
+            day_no += 1
+            out_days.append({"n": day_no, "t": d["t"], "hanja": [c]})
+
+    out_hanja = []
+    day_no = 0
+    for d in days:
+        for c in d["h"]:
+            day_no += 1
             h = hanja_by_char[c]
             hun, eum = h.get("hun"), h.get("eum")
             if not hun or not eum:
@@ -207,7 +217,7 @@ def main():
                 "hun": hun,
                 "eum": eum,
                 "core": h["core"],
-                "day": d_i,
+                "day": day_no,
                 "words": [],
             })
 
@@ -233,17 +243,22 @@ def main():
         "description": "초3 교과서 어휘로 익히는 한자",
         "source": "초등 3학년 국어·사회·과학·수학 교과서에 자주 나오는 한자 어휘를 직접 골라 정리",
         "subjects": ["국어", "사회", "과학", "수학"],
-        "days": [{"n": i, "t": d["t"], "hanja": d["h"]} for i, d in enumerate(days, start=1)],
+        "days": out_days,
         "hanja": out_hanja,
         "totals": {
-            "dayCount": len(days),
+            "dayCount": len(out_days),
             "hanjaCount": len(out_hanja),
             "wordCount": sum(len(h["words"]) for h in out_hanja),
             "uniqueWordCount": len(seen),
         },
     }
 
-    # 8) 데이터 자체 검사
+    # 8) 데이터 자체 검사 — 하루 1자
+    for d in out_days:
+        if len(d["hanja"]) != 1:
+            problems.append(f"{d['n']}일차: 한자 {len(d['hanja'])}자 (1자 필요)")
+    if len(out_days) != len(out_hanja):
+        problems.append(f"일차 {len(out_days)}개 / 한자 {len(out_hanja)}자 불일치")
     for h in out_hanja:
         if len(h["words"]) != 3:
             problems.append(f"{h['c']}: 출력 어휘 수 {len(h['words'])}")

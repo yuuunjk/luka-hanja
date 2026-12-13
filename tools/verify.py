@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""하늘천 따지 v1.1.0 로컬 검증.
+"""하늘천 따지 v1.1.0 (r2) 로컬 검증.
 
 1368×855 · 800×1280 · 412×915 세 뷰포트에서
 - 콘솔/페이지 오류 0, 가로 넘침 0, overflow:hidden 잘림 0, 글자 겹침 0
-- 이름·부제·설치 버튼 제거·매니페스트 이름
-- 오늘의 3자 순회 → 도령 안내 → 다음 3자 미리보기 → 오늘로
-- 말뜻 퀴즈: 한자 조합 카드(+훈음), 보기 4개가 모두 '뜻'인지, 정답/오답 해설·예문·비교표,
-  5문제 → 결과(틀린 어휘 표시) → 다시 풀기
-- 어휘 모아보기·검색·과목 필터·익힌 어휘만
-- 새로고침 유지, 날짜가 바뀌면 오늘 진행만 초기화
-- 서비스 워커 캐시(v1.1.0) + 오프라인 새로고침
-- 3~4글자 한자 조합 문제 카드(11일차로 시계를 옮겨 확인)
+- 이름·부제(하루 1자)·알약(오늘 N / 1자)·매니페스트 이름
+- 도령 캐릭터가 복건(도령 모자)인지 — 심볼에 모자 띠(#3E5482)·금 매듭이 있고 댕기(정수리 매듭)가 없음
+- 오늘의 한자 1자 + 어휘 3개 → 도령 안내 줄 → 내일 한자 미리보기 → 오늘로
+- 말뜻 퀴즈 3문제(한자 조합 → 뜻), 정답/오답 해설·예문·비교표, 결과(3문제) → 다시 풀기
+- 과목 필터: 그 과목 어휘만 남기고 퀴즈 문제 수도 줄어듦
+- 어휘 모아보기: 배운 한자/어휘만 누적, 0개일 때 안내+버튼, 검색
+- 날짜가 바뀌면 오늘 진행만 초기화되고 배운 한자(learnedChars)는 남음
+- 서비스 워커 캐시 hanja-maltteut-v1.1.0-r2 + 오프라인 새로고침
 
-스크린샷: downloads/hanja_v110_home_1368.png, hanja_v110_quiz_1368.png, hanja_v110_home_412.png 외
+스크린샷: downloads/hanja_v110r2_home_1368.png, hanja_v110r2_quiz_1368.png,
+        hanja_v110r2_vocab_1368.png, hanja_v110r2_home_412.png 외
 """
 import functools
 import http.server
@@ -20,7 +21,7 @@ import json
 import socketserver
 import sys
 import threading
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -28,6 +29,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path('/workspace/downloads')
 KEY = 'hanja-maltteut-v1'
+EPOCH = datetime(2026, 12, 13, tzinfo=timezone(timedelta(hours=9)))
 DATA = json.loads((ROOT / 'data' / 'hanja-vocab.json').read_text(encoding='utf-8'))
 BY_WORD = {}
 MEANINGS = set()
@@ -37,6 +39,17 @@ for h in DATA['hanja']:
     for w in h['words']:
         BY_WORD[w['w']] = w
         MEANINGS.add(w['m'])
+
+
+def day_index(dt):
+    t = datetime(dt.year, dt.month, dt.day, tzinfo=timezone(timedelta(hours=9)))
+    return round((t - EPOCH).days) % len(DATA['days'])
+
+
+TODAY = DATA['days'][day_index(datetime.now(timezone(timedelta(hours=9))))]
+TODAY_CHAR = HANJA[TODAY['hanja'][0]]
+NEXT = DATA['days'][(day_index(datetime.now(timezone(timedelta(hours=9)))) + 1) % len(DATA['days'])]
+NEXT_CHAR = HANJA[NEXT['hanja'][0]]
 
 VIEWPORTS = [('1368', 1368, 855), ('800', 800, 1280), ('412', 412, 915)]
 report = {'checks': [], 'errors': [], 'layout': [], 'shots': []}
@@ -91,7 +104,6 @@ AUDIT = """() => {
         sh: el.scrollHeight, ch: el.clientHeight});
     }
   });
-  // 글자 겹침: 잎 노드 사각형 교차
   const leaves = [...document.querySelectorAll('.appbar *, .view *')].filter(el => {
     if (!el.textContent.trim()) return false;
     if (el.children.length) return false;
@@ -125,7 +137,7 @@ def audit(page, tag):
     return data
 
 
-def open_app(ctx, port, tag, wait_char=True):
+def open_app(ctx, port, tag):
     page = ctx.new_page()
     watch(page, tag)
     page.goto(f'http://127.0.0.1:{port}/index.html', wait_until='networkidle')
@@ -136,7 +148,6 @@ def open_app(ctx, port, tag, wait_char=True):
 
 
 def answer_feedback(page):
-    """지금 고른 보기의 피드백을 읽어 {correct, word, chosen} 로 돌려준다."""
     return page.evaluate("""() => {
       const fb = document.querySelector('#qmain .feedback');
       if (!fb) return null;
@@ -159,33 +170,25 @@ def pick(page, idx):
 
 
 def solve_current(page):
-    """현재 문제를 정답까지 풀고 (word, 시도 횟수) 를 돌려준다."""
+    """지금 문제를 정답까지 푼다. 이미 고른 보기가 있으면 '다시 고르기'부터."""
     for attempt in range(4):
+        if page.locator('#qmain [data-act="retry-pick"]').count():
+            page.locator('#qmain [data-act="retry-pick"]').click()
+            page.wait_for_timeout(150)
         info = pick(page, attempt)
         if info and info['correct']:
             return info['word'], attempt + 1
-        if page.locator('#qmain [data-act="retry-pick"]').count():
-            page.locator('#qmain [data-act="retry-pick"]').click()
-            page.wait_for_timeout(140)
     return None, 4
-
-
-def check_question_card(page, tag, idx):
-    tiles = page.locator('#qmain .qcard .qt').all_inner_texts()
-    label = page.locator('#qmain .qcard').get_attribute('aria-label') or ''
-    check(f'{tag}: {idx}번 문제 카드에 한자+훈음', len(tiles) >= 2 and label.count('(') == len(tiles),
-          tiles=tiles, label=label)
-    return tiles, label
 
 
 def main():
     httpd = serve()
     port = httpd.server_address[1]
     OUT.mkdir(exist_ok=True)
+    quiz_log = []
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        quiz_log = []
 
         for name, w, h in VIEWPORTS:
             tag = name
@@ -193,219 +196,246 @@ def main():
                                       locale='ko-KR', timezone_id='Asia/Seoul')
             page = open_app(ctx, port, tag)
 
-            # 이름·부제·설치 버튼
             if name == '1368':
                 check('이름: 문서 제목', '하늘천 따지' in page.title(), title=page.title())
-                check('이름: 헤더 제목', page.inner_text('.brand h1').strip() == '하늘천 따지',
-                      text=page.inner_text('.brand h1'))
-                check('이름: 부제', '하루 3자' in page.inner_text('.brand .sub'), text=page.inner_text('.brand .sub'))
-                check('설치 버튼 제거', page.locator('#btnInstall, .install-btn').count() == 0)
-                check('도령 캐릭터 2곳', page.locator('.appbar .logo use, .cheer .ms use').count() == 2,
-                      n=page.locator('use').count())
+                check('이름: 헤더 제목', page.inner_text('.brand h1').strip() == '하늘천 따지')
+                check('부제: 하루 1자', '하루 1자' in page.inner_text('.brand .sub'), text=page.inner_text('.brand .sub'))
+                check('알약: / 1자', '/ 1자' in page.inner_text('#todayPill'), text=page.inner_text('#todayPill'))
+                check('알약: 오늘 1', page.inner_text('#pillN').strip() == '1')
+                check('설치 버튼 없음', page.locator('#btnInstall, .install-btn').count() == 0)
                 man = page.evaluate("fetch('./manifest.webmanifest').then(r => r.json())")
-                check('매니페스트 이름', man['name'].startswith('하늘천 따지') and man['short_name'] == '하늘천 따지',
-                      mname=man['name'], short=man['short_name'])
-                check('매니페스트 orientation 없음', 'orientation' not in man)
+                check('매니페스트 이름·설명', man['name'].startswith('하늘천 따지') and '하루 1자' in man['description'],
+                      desc=man['description'])
                 check('테마 색', page.evaluate("document.querySelector('meta[name=theme-color]').content") == '#F7F1E3')
                 check('버전 표시', page.evaluate("document.querySelector('meta[name=application-version]').content") == '1.1.0')
+                sym = page.evaluate("document.getElementById('doryeong').innerHTML")
+                check('도령: 복건 모자 띠', '#3E5482' in sym, sym=sym[:60])
+                check('도령: 금 매듭', '#D49A2A' in sym)
+                check('도령: 댕기(정수리 매듭) 없음', 'cx="32" cy="17"' not in sym)
+                check('도령 캐릭터: 머리+안내 줄 2곳',
+                      page.locator('.appbar .logo use, .cheer .ms use').count() == 2)
 
             audit(page, tag)
-            if name == '1368':
-                shot(page, 'hanja_v110_home_1368.png')
-            elif name == '412':
-                shot(page, 'hanja_v110_home_412.png')
-            else:
-                shot(page, f'_v110_home_{name}.png')
+            shot(page, {'1368': 'hanja_v110r2_home_1368.png',
+                        '412': 'hanja_v110r2_home_412.png'}.get(name, f'_r2_home_{name}.png'))
 
-            # 3자 순회
-            seen_chars = [page.inner_text('.focus .glyph')]
-            for i in range(2):
-                page.locator('#homeActions [data-act="next"]').click()
-                page.wait_for_timeout(200)
-                seen_chars.append(page.inner_text('.focus .glyph'))
-            check(f'{tag}: 3자 순회', len(set(seen_chars)) == 3, chars=seen_chars)
+            # 오늘의 한자 — 하루 1자
+            glyph = page.inner_text('.focus .glyph').strip()
+            check(f'{tag}: 오늘의 한자 1자', glyph == TODAY['hanja'][0], got=glyph, want=TODAY['hanja'][0])
+            cards = page.locator('.vcard').count()
+            check(f'{tag}: 어휘 카드 3개', cards == 3, n=cards)
+            check(f'{tag}: 어휘 카드 = 오늘 한자의 어휘',
+                  [t.strip() for t in page.locator('.vcard .word').all_inner_texts()] ==
+                  [w['w'] for w in TODAY_CHAR['words']])
+            check(f'{tag}: 알약 1자 채워짐', page.inner_text('#pillN').strip() == '1')
             cheer = page.evaluate("document.getElementById('doneline').textContent")
-            check(f'{tag}: 완료 안내(도령)', '다 봤어요' in cheer and page.locator('.cheer .ms use').count() == 1,
-                  text=cheer[:70])
-            check(f'{tag}: 오늘 진행 3/3', page.inner_text('#pillN') == '3' and page.inner_text('#railWords').startswith('9 / 9'),
-                  words=page.inner_text('#railWords'))
+            check(f'{tag}: 도령 안내 줄', '만났어요' in cheer and page.locator('.cheer .ms use').count() == 1, text=cheer[:80])
+            if name != '412':
+                check(f'{tag}: 레일 요약(한자·훈음)', page.inner_text('#todaySummary').find(TODAY_CHAR['hun']) >= 0)
+                check(f'{tag}: 레일 진행도', page.inner_text('#railChars').strip() == f"1 / {len(DATA['hanja'])}자",
+                      text=page.inner_text('#railChars'))
+                check(f'{tag}: 레일 주제', TODAY['t'] in page.inner_text('#railNote'))
 
-            # 다음 3자 미리보기 (좁은 화면은 도령 카드가 숨겨져 아래 버튼으로)
-            link = page.locator('#doneline [data-act="nextset"]')
-            if link.count() and link.first.is_visible():
-                link.first.click()
-            else:
-                page.locator('#homeActions [data-act="nextset"]').click()
+            # 내일 한자 미리보기 → 오늘로
+            page.locator('#homeActions [data-act="nextday"]').click()
+            page.wait_for_timeout(260)
+            prev = page.inner_text('.focus .glyph').strip()
+            check(f'{tag}: 내일 한자 미리보기', prev == NEXT['hanja'][0], got=prev, want=NEXT['hanja'][0])
+            check(f'{tag}: 미리보기 문구', '미리' in page.evaluate("document.getElementById('doneline').textContent"))
+            check(f'{tag}: 미리보기는 오늘 기록 유지', page.inner_text('#pillN').strip() == '1')
+            if name != '412':
+                check(f'{tag}: 미리보기 레일 제목', '내일의 한자' == page.inner_text('#railTitle'))
+            page.locator('#homeActions [data-act="today"]').click()
             page.wait_for_timeout(240)
-            preview_char = page.inner_text('.focus .glyph')
-            check(f'{tag}: 다음 3자 미리보기', preview_char not in seen_chars and
-                  '미리' in page.evaluate("document.getElementById('doneline').textContent"),
-                  char=preview_char)
-            check(f'{tag}: 미리보기는 오늘 기록 유지', page.inner_text('#pillN') == '3')
-            back = page.locator('#doneline [data-act="today"]')
-            if back.count() and back.first.is_visible():
-                back.first.click()
-            else:
-                page.locator('#homeActions [data-act="today"]').click()
-            page.wait_for_timeout(220)
-            check(f'{tag}: 오늘로 돌아오기', page.inner_text('.focus .glyph') in seen_chars)
+            check(f'{tag}: 오늘의 한자로', page.inner_text('.focus .glyph').strip() == TODAY['hanja'][0])
 
-            # 말뜻 퀴즈
+            # 말뜻 퀴즈 — 3문제
             page.click('[data-tab="quiz"]')
             page.wait_for_timeout(300)
             audit(page, tag + '-quiz')
-            check(f'{tag}: 문맥 빈칸 없음', page.locator('#qmain .blank, #qmain .txt').count() == 0)
+            prog_txt = page.inner_text('#qmprog' if name == '412' else '#qprog')
+            check(f'{tag}: 퀴즈 3문제', '/ 3' in prog_txt, prog=prog_txt[:24])
             check(f'{tag}: 보기 4개', page.locator('#qmain .options .opt').count() == 4)
-            tiles, label = check_question_card(page, tag, 1)
-            check(f'{tag}: 문제 문구', '만나' in label and '뜻' in label, label=label)
+            tiles = page.locator('#qmain .qcard .qt').all_inner_texts()
+            label = page.locator('#qmain .qcard').get_attribute('aria-label') or ''
+            check(f'{tag}: 문제 카드 한자+훈음', len(tiles) >= 2 and label.count('(') == len(tiles), tiles=tiles)
             opts = option_texts(page)
             check(f'{tag}: 보기가 모두 뜻', all(o in MEANINGS for o in opts), opts=opts)
             check(f'{tag}: 보기 뜻 중복 없음', len(set(opts)) == 4, opts=opts)
 
-            # 1번: 첫 보기부터 차례로 정답까지 (오답이면 오답 화면도 확인)
             info = pick(page, 0)
             if not (info and info['correct']):
                 check(f'{tag}: 오답 피드백', page.locator('#qmain .opt.wrong').count() == 1 and
-                      page.locator('#qmain .opt.reveal').count() == 1, eq=info['eq'] if info else None)
+                      page.locator('#qmain .opt.reveal').count() == 1)
                 check(f'{tag}: 오답에 다시 고르기', page.locator('#qmain [data-act="retry-pick"]').count() == 1)
-                check(f'{tag}: 오답 해설에 고른 말 뜻', '뜻이에요' in page.inner_text('#qmain .feedback .expl'),
-                      text=page.inner_text('#qmain .feedback .expl')[:80])
-                shot(page, f'_v110_quiz_wrong_{name}.png')
-                page.locator('#qmain [data-act="retry-pick"]').click()
-                page.wait_for_timeout(150)
-                info = pick(page, 1)
-                attempt = 1
-                while not (info and info['correct']) and attempt < 4:
-                    page.locator('#qmain [data-act="retry-pick"]').click()
-                    page.wait_for_timeout(140)
-                    attempt += 1
-                    info = pick(page, attempt)
-            word = info['word'] if info else ''
-            check(f'{tag}: 정답 어휘 확인', word in BY_WORD, word=word)
-            correct_idx = -1
-            if word in BY_WORD:
-                w = BY_WORD[word]
-                opts = option_texts(page)
-                correct_idx = opts.index(w['m']) if w['m'] in opts else -1
-                check(f'{tag}: 정답 보기 = 그 말의 뜻', correct_idx >= 0, word=word, meaning=w['m'], opts=opts)
-                check(f'{tag}: 카드 한자 = 어휘 한자', ''.join(t.split('\n')[0].strip() for t in tiles) == w['h'],
-                      tiles=tiles, h=w['h'])
-                check(f'{tag}: 해설 예문', w['e'] in page.inner_text('#qmain .feedback .fb-ex'))
+                check(f'{tag}: 오답 해설', '뜻이에요' in page.inner_text('#qmain .feedback .expl'))
+                if name == '1368':
+                    shot(page, '_r2_quiz_wrong_1368.png')
+                got, _ = solve_current(page)
+            else:
+                got = info['word']
+            check(f'{tag}: 정답 어휘', got in BY_WORD, word=got)
+            if got in BY_WORD:
+                wk = BY_WORD[got]
+                o = option_texts(page)
+                check(f'{tag}: 정답 = 그 말의 뜻', o.index(wk['m']) >= 0 if wk['m'] in o else False, word=got)
+                check(f'{tag}: 해설 예문', wk['e'] in page.inner_text('#qmain .feedback .fb-ex'))
                 check(f'{tag}: 헷갈리는 말 4개', page.locator('#qmain .feedback .cmp').count() == 4)
                 check(f'{tag}: 정답 표시', page.locator('#qmain .opt.on').count() == 1)
-                check(f'{tag}: 다음 문제 버튼', page.locator('#qmain [data-act="next"]').count() == 1)
-                quiz_log.append({'word': word, 'correct_idx': correct_idx})
-            shot(page, f'_v110_quiz_right_{name}.png')
+                quiz_log.append({'word': got, 'tiles': len(tiles)})
             if name == '1368':
-                shot(page, 'hanja_v110_quiz_1368.png')
+                shot(page, 'hanja_v110r2_quiz_1368.png')
 
             page.locator('#qmain [data-act="next"]').click()
             page.wait_for_timeout(220)
-
-            for q in range(2, 6):
+            for q in range(2, 4):
                 if page.locator('#qmain .q-result').count():
                     break
                 got, tries = solve_current(page)
                 check(f'{tag}: {q}번 문제 정답', got is not None, word=got, tries=tries)
-                if got in BY_WORD:
-                    o = option_texts(page)
-                    quiz_log.append({'word': got, 'correct_idx': o.index(BY_WORD[got]['m']) if BY_WORD[got]['m'] in o else -1})
-                if q == 2:
-                    shot(page, f'_v110_quiz_q2_{name}.png')
                 page.locator('#qmain [data-act="next"]').click()
                 page.wait_for_timeout(220)
-
             res = page.locator('#qmain .q-result')
             res_text = res.inner_text() if res.count() else ''
-            check(f'{tag}: 퀴즈 결과 화면', res.count() == 1 and '5문제' in res_text, text=res_text[:60])
-            check(f'{tag}: 결과 5/5', page.locator('#qmain .q-result .score b').inner_text() == '5' and
-                  page.locator('#qmain .q-result .miss .mp').count() == 0,
-                  score=page.locator('#qmain .q-result .score b').inner_text())
+            check(f'{tag}: 결과 화면 3문제', res.count() == 1 and '/ 3' in res_text, text=res_text[:60])
+            check(f'{tag}: 결과 3/3', page.locator('#qmain .q-result .score b').inner_text() == '3')
             audit(page, tag + '-result')
-            shot(page, f'_v110_result_{name}.png')
+            if name == '1368':
+                shot(page, '_r2_result_1368.png')
             if page.locator('[data-act="retry"]').count():
                 page.locator('[data-act="retry"]').click()
                 page.wait_for_timeout(260)
                 check(f'{tag}: 다시 풀기', page.locator('#qmain .options .opt').count() == 4)
 
-            # 어휘 모아보기
+            # 어휘 모아보기 — 배운 것만
             page.click('[data-tab="vocab"]')
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(280)
             groups = page.locator('.vgroup').count()
-            check(f'{tag}: 어휘 모아보기 66묶음·198개', groups == 66 and '198' in page.inner_text('#vsum'),
-                  groups=groups, sum=page.inner_text('#vsum'))
+            rows = page.locator('.vrow').count()
+            check(f'{tag}: 모아보기 = 배운 한자만', groups == 1 and rows == 3, groups=groups, rows=rows)
+            check(f'{tag}: 모아보기 누적 요약',
+                  page.inner_text('#vsum').strip().startswith('지금까지 배운 한자 1자 · 어휘 3개'),
+                  text=page.inner_text('#vsum'))
+            check(f'{tag}: 미배운 한자 없음', page.locator('.vglyph, .vg-glyph').count() == 1)
             audit(page, tag + '-vocab')
-            if name == '412':
-                shot(page, '_v110_vocab_412.png')
-            else:
-                shot(page, f'_v110_vocab_{name}.png')
+            shot(page, 'hanja_v110r2_vocab_1368.png' if name == '1368' else f'_r2_vocab_{name}.png')
 
             # 새로고침 유지
             page.reload(wait_until='networkidle')
             page.wait_for_timeout(400)
             tab = page.evaluate("document.querySelector('.tab.on').dataset.tab")
             saved = page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}'))")
-            page.click('[data-tab="home"]')
-            page.wait_for_timeout(240)
-            char_now = page.inner_text('.focus .glyph')
             check(f'{tag}: 새로고침 후 탭 유지', tab == 'vocab', tab=tab)
-            check(f'{tag}: 새로고침 후 진행 유지', char_now in seen_chars and len(saved['seen']) == 3,
-                  char=char_now, seen=saved.get('seen'))
+            check(f'{tag}: 새로고침 후 누적 유지', saved.get('learnedChars') == [TODAY['hanja'][0]],
+                  chars=saved.get('learnedChars'))
             ctx.close()
 
-        # ── 추가 기능 (1368) ──
+        # ── 과목 필터 (1368) ──
         ctx = browser.new_context(viewport={'width': 1368, 'height': 855}, device_scale_factor=2,
                                   locale='ko-KR', timezone_id='Asia/Seoul')
-        page = open_app(ctx, port, '1368b')
-
-        page.click('#filters [data-subj="수학"]')
-        page.wait_for_timeout(220)
-        tags = page.locator('.vcard .tag').all_inner_texts()
-        check('과목 필터: 수학', len(tags) > 0 and all(t == '수학' for t in tags), tags=tags)
-        check('과목 필터: 제목', '수학' in page.inner_text('#secTitle'))
-        shot(page, '_v110_filter_math.png')
+        page = open_app(ctx, port, 'filter')
+        for subj in ['국어', '과학']:
+            page.click(f'#filters [data-subj="{subj}"]')
+            page.wait_for_timeout(240)
+            tags = [t.strip() for t in page.locator('.vcard .tag').all_inner_texts()]
+            want = [w['w'] for w in TODAY_CHAR['words'] if w['s'] == subj]
+            check(f'과목 필터({subj}): 카드', [t.strip() for t in page.locator('.vcard .word').all_inner_texts()] == want,
+                  tags=tags, want=want)
+            check(f'과목 필터({subj}): 제목', subj in page.inner_text('#secTitle'))
+            page.click('[data-tab="quiz"]')
+            page.wait_for_timeout(260)
+            n = len(want)
+            check(f'과목 필터({subj}): 퀴즈 {n}문제', page.locator('#qmain .options .opt').count() == 4 and
+                  f'/ {n}' in page.inner_text('#qprog'), prog=page.inner_text('#qprog')[:24])
+            audit(page, f'filter-{subj}')
+            shot(page, f'_r2_filter_{subj}.png')
+            page.click('[data-tab="home"]')
+            page.wait_for_timeout(200)
         page.click('#filters [data-subj="전체"]')
+        page.wait_for_timeout(200)
 
-        page.click('[data-tab="vocab"]')
-        page.wait_for_timeout(220)
-        page.click('#vOnly')
-        page.wait_for_timeout(280)
-        rows_only = page.locator('.vrow').count()
-        check('익힌 어휘만 보기', 0 < rows_only < 198 and '익힌 어휘' in page.inner_text('#vsum'), rows=rows_only)
-        page.click('#vOnly')
-        page.wait_for_timeout(220)
+        # 필터에 없는 과목 → 안내
+        page.click('#filters [data-subj="수학"]')
+        page.wait_for_timeout(240)
+        if not any(w['s'] == '수학' for w in TODAY_CHAR['words']):
+            check('과목 필터(수학): 빈 안내', page.locator('#focus .empty').count() == 1)
+            audit(page, 'filter-empty')
+            shot(page, '_r2_filter_empty.png')
+        page.click('#filters [data-subj="전체"]')
+        page.wait_for_timeout(200)
+        ctx.close()
 
-        page.fill('#vsearch', '공기')
-        page.wait_for_timeout(320)
-        rows = page.locator('.vrow').count()
-        check('어휘 검색', 0 < rows <= 4 and '공기' in page.inner_text('#vgrid'), rows=rows)
-        page.fill('#vsearch', '없는낱말')
-        page.wait_for_timeout(320)
-        check('어휘 검색: 결과 없음', page.locator('.vempty').count() == 1)
-        page.fill('#vsearch', '')
-        page.wait_for_timeout(250)
+        # ── 어휘 모아보기 0개 · 누적 이틀 ──
+        ctx = browser.new_context(viewport={'width': 1368, 'height': 855}, device_scale_factor=2,
+                                  locale='ko-KR', timezone_id='Asia/Seoul')
+        page = ctx.new_page()
+        watch(page, 'vocab0')
+        page.goto(f'http://127.0.0.1:{port}/index.html', wait_until='networkidle')
+        page.wait_for_selector('.focus .glyph', timeout=10000)
+        # 아직 아무것도 배우지 않은 상태로 '어휘 모아보기'를 바로 연다
+        page.evaluate(f"""() => {{
+          localStorage.setItem('{KEY}', JSON.stringify({{
+            v: 1, date: new Date().toISOString().slice(0, 10), seen: [], learned: {{}}, learnedChars: [],
+            tab: 'vocab', char: null, offset: 0, subject: '전체',
+            quiz: {{answered: {{}}, round: 0, finished: false}}
+          }}));
+        }}""")
+        page.reload(wait_until='networkidle')
+        page.wait_for_selector('#vgrid .vempty', timeout=10000)
+        page.wait_for_timeout(200)
+        check('모아보기 0개: 안내 문구',
+              '차곡차곡 모여요' in page.inner_text('#vgrid'), text=page.inner_text('#vgrid')[:80])
+        check('모아보기 0개: 요약', page.inner_text('#vsum').strip() == '지금까지 배운 한자 0자 · 어휘 0개',
+              text=page.inner_text('#vsum'))
+        btn = page.locator('#vgrid [data-act="gohome"]')
+        check('모아보기 0개: 오늘의 한자 보러 가기 버튼', btn.count() == 1)
+        audit(page, 'vocab-empty')
+        shot(page, '_r2_vocab_empty.png')
+        btn.click()
+        page.wait_for_timeout(240)
+        check('모아보기 0개: 버튼 → 오늘의 한자', page.evaluate("document.querySelector('.tab.on').dataset.tab") == 'home')
 
-        # 날짜가 바뀌면 오늘 진행만 초기화
+        # 이틀치 누적: 어제 배운 한자를 남긴 채 날짜만 바꾼다
         page.evaluate(f"""() => {{
           const s = JSON.parse(localStorage.getItem('{KEY}'));
-          s.date = '2020-01-01'; s.seen = ['氣', '空', '溫']; s.learned['공기'] = true;
+          s.date = '2020-01-01';
+          s.seen = [];
+          s.learnedChars = ['氣', '空'];
+          s.learned = {{'공기': true, '기온': true, '기분': true, '공간': true, '빈터': true, '공허': true}};
           localStorage.setItem('{KEY}', JSON.stringify(s));
         }}""")
         page.reload(wait_until='networkidle')
-        page.wait_for_selector('.appbar .logo', timeout=10000)
-        page.click('[data-tab="home"]')
-        page.wait_for_selector('.focus .glyph', timeout=8000)
+        page.wait_for_selector('.focus .glyph', timeout=10000)
         page.wait_for_function(f"() => JSON.parse(localStorage.getItem('{KEY}')).date !== '2020-01-01'", timeout=8000)
         page.wait_for_timeout(250)
         st = page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}'))")
         check('날짜 변경: 오늘 진행 초기화', len(st['seen']) <= 1, seen=st['seen'])
-        check('날짜 변경: 누적 익힘 유지', st['learned'].get('공기') is True, learned=len(st['learned']))
+        check('날짜 변경: 배운 한자 유지', set(st['learnedChars']) >= {'氣', '空'}, chars=st['learnedChars'][:5])
+        page.click('[data-tab="vocab"]')
+        page.wait_for_timeout(260)
+        check('이틀 누적: 두 묶음', page.locator('.vgroup').count() == 2, n=page.locator('.vgroup').count())
+        check('이틀 누적: 요약', '지금까지 배운 한자 2자' in page.inner_text('#vsum'), text=page.inner_text('#vsum'))
+        audit(page, 'vocab-2days')
+        shot(page, '_r2_vocab_2days.png')
 
-        # 서비스 워커 + 오프라인
+        # 어휘 검색
+        page.fill('#vsearch', '공기')
+        page.wait_for_timeout(300)
+        check('어휘 검색', 1 <= page.locator('.vrow').count() <= 4 and '찾은 어휘' in page.inner_text('#vsum'),
+              rows=page.locator('.vrow').count())
+        page.fill('#vsearch', '없는낱말')
+        page.wait_for_timeout(300)
+        check('어휘 검색: 결과 없음', page.locator('#vgrid .vempty').count() == 1)
+        page.fill('#vsearch', '')
+        page.wait_for_timeout(240)
+
+        # 서비스 워커 + 오프라인 (오프라인 새로고침은 '오늘의 한자'에서 확인)
+        page.click('[data-tab="home"]')
+        page.wait_for_timeout(240)
         page.evaluate("navigator.serviceWorker.ready.then(() => true)")
-        page.wait_for_timeout(700)
+        page.wait_for_timeout(800)
         caches = page.evaluate("caches.keys()")
-        check('서비스 워커 캐시 v1.1.0', any('v1.1.0' in c for c in caches), caches=caches)
+        check('서비스 워커 캐시 r2', any('hanja-maltteut-v1.1.0-r2' in c for c in caches), caches=caches)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
         try:
@@ -414,116 +444,18 @@ def main():
         except Exception:
             offline_ok = False
         check('오프라인 새로고침', offline_ok)
-        shot(page, '_v110_offline.png')
         ctx.set_offline(False)
-        ctx.close()
-
-        # ── 오답 경로와 틀린 어휘 결과 (새 저장소, 1368) ──
-        if len(quiz_log) >= 5:
-            log5 = quiz_log[:5]
-            ctx = browser.new_context(viewport={'width': 1368, 'height': 855}, device_scale_factor=2,
-                                      locale='ko-KR', timezone_id='Asia/Seoul')
-            page = ctx.new_page()
-            watch(page, 'wrong')
-            page.goto(f'http://127.0.0.1:{port}/index.html', wait_until='networkidle')
-            page.wait_for_selector('.focus .glyph', timeout=10000)
-            page.click('[data-tab="quiz"]')
-            page.wait_for_timeout(300)
-            wrong_idx = (log5[0]['correct_idx'] + 1) % 4
-            info = pick(page, wrong_idx)
-            check('오답: 정답 아님', bool(info) and not info['correct'], info=info)
-            check('오답: 고른 보기에 표시', page.locator('#qmain .opt.wrong').count() == 1)
-            check('오답: 정답 보기 드러남', page.locator('#qmain .opt.reveal').count() == 1)
-            check('오답: 다시 고르기 버튼', page.locator('#qmain [data-act="retry-pick"]').count() == 1)
-            expl = page.inner_text('#qmain .feedback .expl')
-            check('오답: 고른 말의 뜻 설명', '뜻이에요' in expl and BY_WORD[log5[0]['word']]['m'] in expl, text=expl[:100])
-            audit(page, 'wrong')
-            shot(page, '_v110_quiz_wrong_1368.png')
-
-            page.locator('#qmain [data-act="retry-pick"]').click()
-            page.wait_for_timeout(160)
-            info = pick(page, log5[0]['correct_idx'])
-            check('다시 고르기 후 정답', bool(info) and info['correct'], info=info)
-            page.locator('#qmain [data-act="next"]').click()
-            page.wait_for_timeout(200)
-
-            # 2번은 틀린 채로 넘어가 결과에 남긴다
-            info = pick(page, (log5[1]['correct_idx'] + 1) % 4)
-            check('2번 일부러 오답', bool(info) and not info['correct'])
-            page.locator('#qmain [data-act="next"]').click()
-            page.wait_for_timeout(200)
-            for i in range(2, 5):
-                page.locator('#qmain .options .opt').nth(log5[i]['correct_idx']).click()
-                page.wait_for_timeout(170)
-                check(f'{i + 1}번 정답', page.locator('#qmain .opt.on').count() == 1)
-                page.locator('#qmain [data-act="next"]').click()
-                page.wait_for_timeout(200)
-            score = page.locator('#qmain .q-result .score b').inner_text()
-            miss = page.locator('#qmain .q-result .miss .mp').all_inner_texts()
-            check('결과: 4/5점', score == '4', score=score)
-            check('결과: 틀린 어휘 한 개', miss == [log5[1]['word']], miss=miss, word=log5[1]['word'])
-            audit(page, 'result-miss')
-            shot(page, '_v110_result_miss_1368.png')
-            ctx.close()
-
-        # ── 3~4글자 한자 조합 문제 (11일차 = 2026-12-23) ──
-        ctx = browser.new_context(viewport={'width': 1368, 'height': 855}, device_scale_factor=2,
-                                  locale='ko-KR', timezone_id='Asia/Seoul')
-        page = ctx.new_page()
-        watch(page, 'day11')
-        page.clock.install(time=datetime(2026, 12, 23, 10, 0, 0, tzinfo=timezone(timedelta(hours=9))))
-        page.clock.pause_at(datetime(2026, 12, 23, 10, 0, 5, tzinfo=timezone(timedelta(hours=9))))
-        page.goto(f'http://127.0.0.1:{port}/index.html', wait_until='networkidle')
-        page.wait_for_selector('.focus .glyph', timeout=10000)
-        page.click('[data-tab="quiz"]')
-        page.wait_for_timeout(300)
-        found = None
-        for round_no in range(4):
-            for qi in range(5):
-                if page.locator('#qmain .q-result').count():
-                    break
-                n = page.locator('#qmain .qcard .qt').count()
-                if n >= 3 and not found:
-                    found = n
-                    shot(page, '_v110_quiz_long_1368.png')
-                    audit(page, 'day11-long')
-                    break
-                got, _ = solve_current(page)
-                page.locator('#qmain [data-act="next"]').click()
-                page.wait_for_timeout(200)
-            if found:
-                break
-            if page.locator('[data-act="retry"]').count():
-                page.locator('[data-act="retry"]').click()
-                page.wait_for_timeout(260)
-        check('3~4글자 조합 문제 카드', found is not None, tiles=found)
-        if not found:
-            # 레이아웃만이라도 확인: 3·4글자 카드를 페이지에 직접 그려 넘침을 본다
-            page.evaluate("""() => {
-              const m = document.getElementById('qmain');
-              m.innerHTML = '<div class="q-inner"><div class="q-head"><span class="step-tag">3번째 문제</span>' +
-                '<span class="ask">한자 조합을 보고 만들어진 말의 뜻을 골라 보세요</span></div>' +
-                '<section class="panel qcard"><span class="qsub">수학 · 도형의 기초</span>' +
-                '<div class="qtiles n4"><span class="qt"><b>直</b><i>곧을 직</i></span><span class="qop">+</span>' +
-                '<span class="qt"><b>四</b><i>넉 사</i></span><span class="qop">+</span>' +
-                '<span class="qt"><b>角</b><i>뿔 각</i></span><span class="qop">+</span>' +
-                '<span class="qt"><b>形</b><i>모양 형</i></span><span class="qop">=</span>' +
-                '<span class="qq">?</span></div>' +
-                '<p class="qask">이 한자들이 만나 만들어진 말의 <b>뜻</b>은 무엇일까요?</p></section></div>';
-            }""")
-            page.wait_for_timeout(200)
-            audit(page, 'day11-synth')
-            shot(page, '_v110_quiz_long_1368.png')
         ctx.close()
         browser.close()
 
     httpd.shutdown()
-
     failed = [c for c in report['checks'] if not c['ok']]
     bad_layout = [l for l in report['layout']
                   if l['scrollW'] > l['clientW'] or l['over'] or l['cut'] or l['overlaps']]
-    print(json.dumps({'failed': failed, 'layout': bad_layout, 'errors': report['errors']}, ensure_ascii=False, indent=1))
+    print(json.dumps({'failed': failed, 'layout': bad_layout, 'errors': report['errors'], 'shots': report['shots']},
+                     ensure_ascii=False, indent=1))
     print(f"\n검사 {len(report['checks'])}건 · 실패 {len(failed)}건 · 배치문제 {len(bad_layout)}건 · 오류 {len(report['errors'])}건")
+    print(f"스크린샷 {len(report['shots'])}장")
     if failed or bad_layout or report['errors']:
         sys.exit(1)
 

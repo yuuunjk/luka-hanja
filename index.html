@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>하늘천 따지 · 초3 교과서 어휘</title>
-<meta name="description" content="초3 교과서 어휘로 한자를 익히는 하루 3자 학습장">
+<meta name="description" content="초3 교과서 어휘로 한자를 익히는 하루 1자 학습장">
 <meta name="theme-color" content="#F7F1E3">
 <meta name="application-version" content="1.1.0">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -85,7 +85,8 @@ svg{flex:none}
 .today .num b{font-family:var(--serif);font-weight:700;font-size:15px;line-height:1;color:var(--indigo-deep);letter-spacing:0}
 .today .num em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:0}
 .segs{display:flex;gap:4px;align-items:center}
-.segs i{width:14px;height:5px;border-radius:999px;background:#E9DFC9;display:block}
+.segs i{width:14px;height:5px;border-radius:999px;background:#E9DFC9;display:block;transition:background .2s ease}
+.today .segs i{width:9px;height:9px;border-radius:50%}
 .segs i.on{background:var(--indigo)}
 
 /* ---------------- 탭 · 과목 ---------------- */
@@ -114,6 +115,24 @@ svg{flex:none}
 .rail-head h2{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:-0.02em}
 .rail-head .n{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .char-list{display:flex;flex-direction:column;gap:8px}
+/* 왼쪽 — 오늘의 한자 요약 */
+.tsum{display:flex;flex-direction:column;gap:14px;padding:0 4px;min-height:0}
+.ts-hero{display:flex;align-items:center;gap:14px}
+.ts-glyph{width:74px;height:74px;flex:none;border-radius:16px;background:var(--ochre-soft);border:1px solid var(--ochre-line);
+  display:grid;place-items:center;font-family:var(--han);font-weight:700;font-size:52px;line-height:1;color:#1D1A14}
+.ts-meta{min-width:0}
+.ts-meta b{display:block;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:-0.03em;line-height:1.25}
+.ts-meta span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;letter-spacing:.01em}
+.ts-core{font-size:13px;color:var(--ink-2);line-height:1.6;letter-spacing:-0.015em}
+.ts-words{border-top:1px solid var(--line-soft);padding-top:11px}
+.ts-words .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:8px}
+.ts-words .h span{font-size:11.5px;font-weight:700;color:var(--indigo-deep);letter-spacing:0}
+.ts-words ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.ts-words li{display:flex;align-items:baseline;gap:8px;font-size:12.5px;min-width:0}
+.ts-words li b{font-size:13.5px;font-weight:700;letter-spacing:-0.03em;white-space:nowrap;flex:none}
+.ts-words li span{color:var(--muted);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-quiz{width:100%;margin-top:12px;justify-content:center}
+.rail-quiz svg{color:var(--indigo)}
 .char-item{display:flex;align-items:center;gap:13px;min-height:82px;padding:9px 13px;border-radius:11px;
   text-align:left;width:100%;border:1px solid transparent;position:relative}
 .char-item .han{font-family:var(--han);font-weight:700;font-size:31px;line-height:1;width:35px;text-align:center;color:var(--ink);flex:none}
@@ -141,7 +160,7 @@ svg{flex:none}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .home-main{overflow:hidden}
 
-/* 폰: 오늘의 3자 고르기 */
+/* 폰: 오늘의 한자 한 줄 요약 */
 .mpick{display:none}
 .mpick-head{display:flex;align-items:baseline;justify-content:space-between}
 .mpick-head h2{font-family:var(--serif);font-size:13px;font-weight:700;color:var(--ink-2)}
@@ -361,8 +380,10 @@ svg{flex:none}
 .vrow .vm mark{background:#F6E6C8;color:inherit;border-radius:3px;padding:0 1px}
 .vrow .learnt{width:6px;height:6px;border-radius:50%;background:var(--indigo);flex:none;align-self:center}
 .vrow .learnt.off{background:transparent}
-.vempty{padding:40px 10px;text-align:center;color:var(--muted);font-size:14px}
-.vempty b{display:block;color:var(--ink-2);font-size:16px;margin-bottom:6px;font-family:var(--serif)}
+.vempty{padding:44px 20px;text-align:center;color:var(--muted);font-size:14px}
+.vempty b{display:block;color:var(--ink-2);font-size:17px;margin-bottom:7px;font-family:var(--serif)}
+.vempty p{line-height:1.65}
+.vempty .btn{margin:18px auto 0}
 
 /* ============================================================
    1368 이상 (태블릿 가로)
@@ -428,7 +449,7 @@ svg{flex:none}
   .q-tip{display:none}
 }
 @media (min-width:621px) and (max-width:1100px) and (min-height:1000px){
-  .home-main,.q-main{justify-content:center}
+  .q-main{justify-content:center}
 }
 
 @media (max-width:620px){
@@ -444,7 +465,7 @@ svg{flex:none}
   .today .num b{font-size:13px}
   .today .num em{font-size:10px}
   .segs{gap:3px}
-  .segs i{width:10px;height:4.5px}
+  .today .segs i{width:8px;height:8px}
   .tabbar{padding:6px 16px 0;flex-wrap:wrap;gap:0;border-bottom:0;height:auto}
   .tabs{width:100%;gap:0;height:38px;border-bottom:1px solid var(--line-soft)}
   .tab{flex:1;justify-content:center;font-size:12.5px;padding:0}
@@ -560,18 +581,17 @@ svg{flex:none}
     <circle cx="32" cy="38" r="14.2" fill="#FDF6E6" stroke="#F0E3C9" stroke-width="1.2"/>
     <path d="M22.6 51.4c2.4-2.4 5.6-3.6 9.4-3.6s7 1.2 9.4 3.6z" fill="#26375E"/>
     <path d="M30 47.6 32 50l2-2.4" fill="none" stroke="#FFFCF4" stroke-width="1.7" stroke-linejoin="round"/>
-    <path d="M36.2 15.4c3.3.2 5.9 1.7 7.7 4.3" fill="none" stroke="#D49A2A" stroke-width="2" stroke-linecap="round"/>
-    <path d="M36.6 20.2c2.4.8 4.4 2.3 5.8 4.5" fill="none" stroke="#D49A2A" stroke-width="1.7" stroke-linecap="round"/>
-    <path d="M17.9 33.6c0-9 6.3-15.8 14.1-15.8S46.1 24.6 46.1 33.6c0 2.1-1.8 3.3-3.7 2.3-1.3-3-3-4.8-5.3-5.5-1.5 1.4-3 2.1-5.1 2.1s-3.6-.7-5.1-2.1c-2.3.7-4 2.5-5.3 5.5-1.9 1-3.7-.2-3.7-2.3z" fill="#2A2018"/>
-    <circle cx="32" cy="17" r="4.3" fill="#2A2018"/>
-    <path d="M28.1 18.3c2.4 1.7 5.4 1.7 7.8 0" fill="none" stroke="#D49A2A" stroke-width="1.7" stroke-linecap="round"/>
-    <circle cx="26.5" cy="38" r="1.9" fill="#23201A"/>
-    <circle cx="37.5" cy="38" r="1.9" fill="#23201A"/>
-    <path d="M24.6 33.6q1.9-1.5 3.8 0" fill="none" stroke="#2A2018" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M35.6 33.6q1.9-1.5 3.8 0" fill="none" stroke="#2A2018" stroke-width="1.3" stroke-linecap="round"/>
-    <ellipse cx="22.3" cy="42.2" rx="3" ry="1.9" fill="#F2C08A" opacity=".9"/>
-    <ellipse cx="41.7" cy="42.2" rx="3" ry="1.9" fill="#F2C08A" opacity=".9"/>
-    <path d="M29.6 42.8q2.4 2.4 4.8 0" fill="none" stroke="#23201A" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M17.4 33.6C17.4 23.6 23.8 15.2 32 13.2c8.2 2 14.6 10.4 14.6 20.4 0 1.4-1.2 2.2-2.5 1.8-3.1-1-7.5-1.6-12.1-1.6s-9 .6-12.1 1.6c-1.3.4-2.5-.4-2.5-1.8z" fill="#26375E"/>
+    <path d="M18.2 28.6c3.9-2.4 8.6-3.8 13.8-3.8s9.9 1.4 13.8 3.8" fill="none" stroke="#3E5482" stroke-width="4.4" stroke-linecap="round"/>
+    <circle cx="32" cy="28.6" r="2.3" fill="#D49A2A"/>
+    <path d="M30.4 28.6h3.2" stroke="#B87D16" stroke-width=".8" stroke-linecap="round"/>
+    <circle cx="26.5" cy="38.6" r="1.9" fill="#23201A"/>
+    <circle cx="37.5" cy="38.6" r="1.9" fill="#23201A"/>
+    <path d="M24.6 35q1.9-1.5 3.8 0" fill="none" stroke="#2A2018" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M35.6 35q1.9-1.5 3.8 0" fill="none" stroke="#2A2018" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="22.3" cy="42.6" rx="3" ry="1.9" fill="#F2C08A" opacity=".9"/>
+    <ellipse cx="41.7" cy="42.6" rx="3" ry="1.9" fill="#F2C08A" opacity=".9"/>
+    <path d="M29.6 43.2q2.4 2.4 4.8 0" fill="none" stroke="#23201A" stroke-width="1.7" stroke-linecap="round"/>
   </symbol>
 </svg>
 
@@ -583,14 +603,14 @@ svg{flex:none}
       </div>
       <div class="brand-txt">
         <h1>하늘천 따지</h1>
-        <p class="sub">초3 교과서 어휘로 익히는 한자 <i>·</i> <b>하루 3자</b></p>
+        <p class="sub">초3 교과서 어휘로 익히는 한자 <i>·</i> <b>하루 1자</b></p>
       </div>
     </div>
     <div class="bar-r">
       <button class="today" id="todayPill" type="button" aria-label="오늘의 한자 진행 상황">
         <span class="lbl">오늘</span>
-        <span class="num"><b id="pillN">0</b><em>/ 3자</em></span>
-        <span class="segs" id="pillDots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="num"><b id="pillN">0</b><em>/ 1자</em></span>
+        <span class="segs" id="pillDots" aria-hidden="true"><i></i></span>
       </button>
     </div>
   </header>
@@ -615,13 +635,17 @@ svg{flex:none}
     <aside class="rail">
       <section class="panel rail-card">
         <div class="rail-head">
-          <h2 id="railTitle">오늘의 3자</h2>
-          <span class="n" id="railN">3자 중 0자 봄</span>
+          <h2 id="railTitle">오늘의 한자</h2>
+          <span class="n" id="railN">1일차</span>
         </div>
-        <div class="char-list" id="charList"></div>
+        <div class="tsum" id="todaySummary"></div>
         <div class="rail-prog">
-          <div class="row"><span>오늘 익힌 어휘</span><b id="railWords">0 / 9개</b></div>
+          <div class="row"><span>지금까지 배운 한자</span><b id="railChars">0 / 66자</b></div>
           <div class="bar"><span id="railBar" style="width:0%"></span></div>
+          <button class="btn ghost small rail-quiz" type="button" id="railQuiz">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+            말뜻 퀴즈 풀기
+          </button>
         </div>
       </section>
       <section class="panel note" id="railNote"></section>
@@ -661,10 +685,9 @@ svg{flex:none}
     <div class="vhead">
       <div>
         <h2>어휘 모아보기</h2>
-        <p id="vsum">초3 교과서 어휘 198개 수록</p>
+        <p id="vsum">지금까지 배운 한자 0자 · 어휘 0개</p>
       </div>
       <div class="vhead-r">
-        <button class="toggle" id="vOnly" type="button" aria-pressed="false">익힌 어휘만</button>
         <label class="search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
           <input id="vsearch" type="search" placeholder="낱말·한자·뜻으로 찾기" autocomplete="off" aria-label="어휘 찾기">
@@ -699,7 +722,7 @@ const MASCOT = '<svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="tru
 /* ---------------- 상태 ---------------- */
 function loadState() {
   const base = {
-    v: 1, date: todayStr(), seen: [], learned: {}, tab: 'home', char: null,
+    v: 1, date: todayStr(), seen: [], learned: {}, learnedChars: [], tab: 'home', char: null,
     offset: 0, subject: '전체', quiz: { answered: {}, round: 0, finished: false }
   };
   try {
@@ -709,6 +732,7 @@ function loadState() {
     if (!s || s.v !== 1) return base;
     const merged = Object.assign(base, s);
     merged.quiz = Object.assign({ answered: {}, round: 0, finished: false }, s.quiz || {});
+    if (!Array.isArray(merged.learnedChars)) merged.learnedChars = [];
     if (merged.date !== todayStr()) {
       merged.date = todayStr();
       merged.seen = [];
@@ -723,7 +747,6 @@ let state = loadState();
 let DATA = null, HANJA = {}, WORDS = [], BY_CHAR = {}, BY_WORD = {};
 let pick = null;      // { qid, idx, correct }
 let searchQ = '';
-let onlyLearned = false;
 
 function save() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -796,8 +819,19 @@ async function boot() {
     BY_CHAR[h.c] = h.words;
   });
   if (state.char && !HANJA[state.char]) state.char = null;
+  migrate();
   bind();
   renderAll();
+}
+
+/* 익힌 어휘만 있던 예전 기록에서 배운 한자 목록을 되살린다 — 날짜가 바뀌어도 계속 남는다 */
+function migrate() {
+  let changed = false;
+  Object.keys(state.learned).forEach((w) => {
+    const x = BY_WORD[w];
+    if (x && !state.learnedChars.includes(x.g)) { state.learnedChars.push(x.g); changed = true; }
+  });
+  if (changed) save();
 }
 
 function bind() {
@@ -808,11 +842,6 @@ function bind() {
   document.querySelectorAll('#filters .chip').forEach((c) => c.addEventListener('click', () => {
     state.subject = c.dataset.subj; save(); renderAll();
   }));
-  document.getElementById('vOnly').addEventListener('click', () => {
-    onlyLearned = !onlyLearned;
-    document.getElementById('vOnly').setAttribute('aria-pressed', onlyLearned ? 'true' : 'false');
-    renderVocab();
-  });
   const q = document.getElementById('vsearch');
   let timer = null;
   q.addEventListener('input', () => {
@@ -838,10 +867,11 @@ function curDay() { return DATA.days[mod(todayIndex() + state.offset, DATA.days.
 function charsOf(day) { return day.hanja.map((c) => HANJA[c]); }
 function markSeen(c) {
   if (state.offset !== 0) return;
-  if (state.seen.includes(c)) return;
-  state.seen.push(c);
-  (BY_CHAR[c] || []).forEach((w) => { state.learned[w.w] = true; });
-  save();
+  let changed = false;
+  if (!state.seen.includes(c)) { state.seen.push(c); changed = true; }
+  if (!state.learnedChars.includes(c)) { state.learnedChars.push(c); changed = true; }
+  (BY_CHAR[c] || []).forEach((w) => { if (!state.learned[w.w]) { state.learned[w.w] = true; changed = true; } });
+  if (changed) save();
 }
 function seenToday() { return charsOf(todayDay()).filter((h) => state.seen.includes(h.c)); }
 function seenWordCount() {
@@ -874,59 +904,50 @@ function renderHeader() {
   for (let i = 0; i < dots.length; i++) dots[i].className = i < seen ? 'on' : '';
 }
 
-/* ---------------- 오늘의 한자 ---------------- */
+/* ---------------- 오늘의 한자 (하루 1자) ---------------- */
+function curChar() { return HANJA[curDay().hanja[0]]; }
+function cheer(html) {
+  return '<aside class="cheer"><span class="ms">' + MASCOT + '</span><span>' + html + '</span></aside>';
+}
+
 function renderHome() {
   const day = curDay();
   const preview = state.offset !== 0;
-  const all = charsOf(day);
-  const visible = all.filter((h) => state.subject === '전체' || h.words.some(subjMatch));
-  let sel = visible.find((h) => h.c === state.char) || visible[0] || null;
-  if (sel && !preview) markSeen(sel.c);
-  state.char = sel ? sel.c : null;
+  const sel = curChar();
+  const match = sel.words.some(subjMatch);
+  if (match && !preview) markSeen(sel.c);
+  state.char = match ? sel.c : null;
 
-  const seenCount = seenToday().length;
-  document.getElementById('railTitle').textContent = preview ? '다음 3자' : '오늘의 3자';
-  document.getElementById('railN').textContent = preview ? '미리 보기' : (day.hanja.length + '자 중 ' + seenCount + '자 봄');
-  const seenWords = seenWordCount();
-  document.getElementById('railWords').textContent = seenWords + ' / ' + (day.hanja.length * 3) + '개';
-  document.getElementById('railBar').style.width = Math.round((seenWords / (day.hanja.length * 3)) * 100) + '%';
+  const learnedN = state.learnedChars.length;
+  const totalN = DATA.hanja.length;
 
-  // 왼쪽 목록 + 좁은 화면 고르개
-  const listHtml = visible.map((h) => {
-    const on = sel && h.c === sel.c;
-    const seen = state.seen.includes(h.c) && !preview;
-    const hint = h.words.slice(0, 2).map((w) => w.w).join('·');
-    return '<button class="char-item' + (on ? ' on' : '') + (seen && !on ? ' done' : '') + '" type="button" data-char="' + h.c + '"' +
-      ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="han" aria-hidden="true">' + h.c + '</span>' +
-      '<span class="hun"><b>' + esc(h.hun + ' ' + h.eum) + '</b><i>' + esc(hint) + '</i></span>' +
-      '<span class="st">' + (on ? '<span class="now">보는 중</span>' : (seen ? '<span class="ok" aria-label="봄">' + SVG.check + '</span>' : '')) + '</span>' +
-      '</button>';
-  }).join('');
-  const charList = document.getElementById('charList');
-  charList.innerHTML = listHtml || '<div class="note">이 과목 어휘가 있는 한자가 없어요.</div>';
-  charList.querySelectorAll('[data-char]').forEach((b) => b.addEventListener('click', () => {
-    state.char = b.dataset.char; save(); renderHome();
-  }));
+  document.getElementById('railTitle').textContent = preview ? '내일의 한자' : '오늘의 한자';
+  document.getElementById('railN').textContent = preview ? day.n + '일차 미리 보기' : day.n + '일차';
+  document.getElementById('railChars').textContent = learnedN + ' / ' + totalN + '자';
+  document.getElementById('railBar').style.width = Math.round((learnedN / totalN) * 100) + '%';
 
+  // 왼쪽 — 오늘의 한자 요약
+  const cards = match ? sel.words.filter(subjMatch) : [];
+  document.getElementById('todaySummary').innerHTML =
+    '<div class="ts-hero"><span class="ts-glyph" aria-hidden="true">' + sel.c + '</span>' +
+      '<div class="ts-meta"><b>' + esc(sel.hun + ' ' + sel.eum) + '</b>' +
+      '<span>' + (preview ? '내일 만날 한자' : '오늘 만난 한자') + '</span></div></div>' +
+    '<p class="ts-core">' + esc(sel.core) + '</p>' +
+    '<div class="ts-words"><div class="h">' + (state.subject === '전체' ? '오늘의 어휘' : esc(state.subject) + ' 어휘') +
+      '<span>' + cards.length + '개</span></div>' +
+      (cards.length
+        ? '<ul>' + cards.map((w) => '<li><b>' + esc(w.w) + '</b><span>' + esc(w.m) + '</span></li>').join('') + '</ul>'
+        : '<ul><li><span>' + esc(state.subject) + ' 어휘는 오늘 한자에 없어요.</span></li></ul>') +
+    '</div>';
+
+  // 좁은 화면 — 한 줄 요약
   document.getElementById('mpick').innerHTML =
-    '<div class="mpick-head"><h2>' + (preview ? '다음 3자 미리보기' : '오늘의 3자') + '</h2>' +
-    '<span>' + day.hanja.length + '자 중 ' + seenCount + '자 봄 · 어휘 ' + seenWords + ' / ' + (day.hanja.length * 3) + '개</span></div>' +
-    '<div class="picker">' + visible.map((h) => {
-      const on = sel && h.c === sel.c;
-      const seen = state.seen.includes(h.c) && !preview;
-      return '<button class="pick' + (on ? ' on' : '') + (seen ? ' done' : '') + '" type="button" data-char="' + h.c + '"' +
-        ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(h.hun + ' ' + h.eum) + '">' +
-        '<span class="tick" aria-hidden="true">' + SVG.check + '</span>' +
-        '<span class="h">' + h.c + '</span><span class="u">' + esc(h.hun + ' ' + h.eum) + '</span></button>';
-    }).join('') + '</div>';
-  document.getElementById('mpick').querySelectorAll('[data-char]').forEach((b) => b.addEventListener('click', () => {
-    state.char = b.dataset.char; save(); renderHome();
-  }));
+    '<div class="mpick-head"><h2>' + (preview ? '내일의 한자' : '오늘의 한자') + ' · ' + day.n + '일차</h2>' +
+    '<span>누적 ' + learnedN + '자</span></div>';
 
   // 중심 카드
   const focus = document.getElementById('focus');
-  if (!sel) {
+  if (!match) {
     focus.innerHTML = '<div class="empty"><b>' + esc(state.subject) + ' 어휘가 오늘은 없어요</b>' +
       '다른 과목을 골라 보거나 전체로 돌아오세요.' +
       '<button class="btn ghost small" type="button" data-act="allsubj">과목 전체로 보기</button></div>';
@@ -934,27 +955,23 @@ function renderHome() {
       state.subject = '전체'; save(); renderAll();
     });
   } else {
-    const idx = all.findIndex((h) => h.c === sel.c);
-    const cnt = sel.words.filter(subjMatch).length;
     focus.innerHTML =
       '<div class="glyph-card"><span class="glyph" aria-hidden="true">' + sel.c + '</span></div>' +
       '<div class="focus-text">' +
         '<div class="focus-top"><span class="hun-big">' + esc(sel.hun + ' ' + sel.eum) + '</span>' +
-        '<span class="now-tag">' + (preview ? '미리 보는 ' : '오늘의 ') + (idx + 1) + '번째 한자</span></div>' +
+        '<span class="now-tag">' + (preview ? '미리 보는 ' : '오늘의 ') + day.n + '일차 한자</span></div>' +
         '<p class="core">' + esc(sel.core) + '</p>' +
         '<div class="focus-meta"><span>이 한자로 만든 ' + (state.subject === '전체' ? '교과서 ' : esc(state.subject) + ' ') +
-        '어휘 <b>' + cnt + '개</b></span><span class="dot"></span><span>' +
+        '어휘 <b>' + cards.length + '개</b></span><span class="dot"></span><span>' +
         (preview ? '미리 보기라 오늘 기록에는 세지 않아요' : '뜻을 풀어 읽으면 저절로 기억나요') + '</span></div>' +
       '</div>';
   }
 
   // 어휘 카드
   const subjLabel = state.subject === '전체' ? '교과서 ' : esc(state.subject) + ' ';
-  const title = document.getElementById('secTitle');
-  const cards = sel ? sel.words.filter(subjMatch) : [];
-  title.innerHTML = '이 한자로 만든 ' + subjLabel + '어휘 <span>' + cards.length + '개</span>';
-  const grid = document.getElementById('vocabGrid');
-  grid.innerHTML = cards.map((w) => {
+  document.getElementById('secTitle').innerHTML =
+    '이 한자로 만든 ' + subjLabel + '어휘 <span>' + cards.length + '개</span>';
+  document.getElementById('vocabGrid').innerHTML = cards.map((w) => {
     const build = w.build.map((b, i) =>
       (i ? '<span class="plus" aria-hidden="true">+</span>' : '') +
       '<span class="h" aria-label="' + esc(b.hun + ' ' + b.eum) + '">' + b.c + '</span>' +
@@ -969,70 +986,51 @@ function renderHome() {
       '</article>';
   }).join('');
 
-  // 완료 안내 (도령이 말을 걸어요) — 버튼은 아래 actions 한 곳에만 둔다
-  const doneAll = !preview && all.every((h) => state.seen.includes(h.c));
+  // 도령 안내 줄
   const doneline = document.getElementById('doneline');
   if (preview) {
-    doneline.innerHTML = '<aside class="cheer"><span class="ms">' + MASCOT + '</span>' +
-      '<span><b>' + esc(day.t) + '</b>를 미리 보고 있어요. 기록은 오늘 것 그대로 남아요.</span></aside>';
-  } else if (doneAll) {
-    doneline.innerHTML = '<aside class="cheer"><span class="ms">' + MASCOT + '</span>' +
-      '<span><b>오늘의 3자를 다 봤어요.</b> 익힌 어휘 ' + seenWords + '개 · 이제 말뜻 퀴즈로 확인해 볼까요?</span></aside>';
+    doneline.innerHTML = cheer('<b>' + esc(day.t) + '</b>를 미리 보고 있어요. 기록은 오늘 것 그대로 남아요.');
+  } else if (!match) {
+    doneline.innerHTML = cheer('<b>' + esc(state.subject) + '</b> 어휘가 오늘 한자에는 없어요. 과목을 바꿔 보세요.');
   } else {
-    const left = all.length - seenCount;
-    doneline.innerHTML = '<aside class="cheer"><span class="ms">' + MASCOT + '</span>' +
-      '<span><b>' + seenCount + '자</b>를 봤어요. ' + (left > 0 ? '남은 ' + left + '글자까지 보면 ' : '') +
-      '오늘 어휘 <b>' + (all.length * 3) + '개</b>를 다 만나요.</span></aside>';
+    doneline.innerHTML = cheer('<b>' + sel.c + '</b>(' + esc(sel.hun + ' ' + sel.eum) + ')를 만났어요. ' +
+      '이 한자로 만든 어휘 <b>' + cards.length + '개</b>를 익혔어요.');
   }
 
-  // 버튼
+  // 버튼 — 다 보면 내일 한자 미리보기 / 말뜻 퀴즈
   const act = document.getElementById('homeActions');
-  const navList = visible;
-  const nIdx = sel ? navList.findIndex((h) => h.c === sel.c) : -1;
-  const hasNext = nIdx >= 0 && nIdx < navList.length - 1;
-  let rightBtn = '';
-  if (hasNext) {
-    rightBtn = '<button class="btn primary" type="button" data-act="next">다음 한자 보기 ' + SVG.arrow + '</button>';
-  } else if (state.subject !== '전체') {
-    rightBtn = '<button class="btn ghost" type="button" data-act="allsubj">과목 전체로 보기</button>';
-  } else if (preview) {
-    rightBtn = '<button class="btn primary" type="button" data-act="quiz">' + SVG.help + ' 말뜻 퀴즈 풀기</button>';
-  } else {
-    rightBtn = '<button class="btn primary" type="button" data-act="nextset">다음 3자 미리보기 ' + SVG.arrow + '</button>';
-  }
-  // 좁은 화면은 도령 카드가 숨겨지므로 미리보기에서 돌아올 길을 버튼으로 둔다
   const leftBtn = preview
-    ? '<button class="btn ghost" type="button" data-act="today">' + SVG.back + ' 오늘의 3자로</button>'
+    ? '<button class="btn ghost" type="button" data-act="today">' + SVG.back + ' 오늘의 한자로</button>'
     : '<button class="btn ghost" type="button" data-act="quiz">' + SVG.help + ' 말뜻 퀴즈 풀기</button>';
+  const rightBtn = preview
+    ? '<button class="btn primary" type="button" data-act="quiz">' + SVG.help + ' 말뜻 퀴즈 풀기</button>'
+    : '<button class="btn primary" type="button" data-act="nextday">내일 한자 미리보기 ' + SVG.arrow + '</button>';
   act.innerHTML = leftBtn + rightBtn;
   act.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'quiz') setTab('quiz');
-    else if (a === 'next') { state.char = navList[nIdx + 1].c; save(); renderHome(); }
-    else if (a === 'allsubj') { state.subject = '전체'; save(); renderAll(); }
-    else if (a === 'today') { state.offset = 0; state.char = todayDay().hanja[0]; save(); renderHome(); }
-    else if (a === 'nextset') { state.offset = 1; state.char = curDay().hanja[0]; save(); renderHome(); }
+    else if (a === 'today') { state.offset = 0; save(); renderHome(); }
+    else if (a === 'nextday') { state.offset = 1; save(); renderHome(); }
   }));
 
   // 안내 카드
   const note = document.getElementById('railNote');
   const dateLine = koDate(new Date());
-  if (preview) {
-    note.innerHTML = '<span class="date">' + dateLine + '</span>' +
-      '<b class="topic">' + esc(day.t) + '</b>' +
-      '<p>' + day.n + '일차를 미리 만나요.<br>오늘 기록은 그대로 두고 다음 3자만 살짝 보는 중이에요.</p>';
-  } else {
-    note.innerHTML = '<span class="date">' + dateLine + ' · ' + day.n + '일차</span>' +
-      '<span>오늘의 주제</span>' +
-      '<b class="topic">' + esc(day.t) + '</b>' +
-      '<p>한자를 외우지 않아도, 말의 뜻을 풀어 보면 저절로 기억에 남아요.</p>' +
-      '<button class="back" type="button" data-act="vocab">어휘 모아보기 ' + SVG.arrow + '</button>';
-  }
+  note.innerHTML = '<span class="date">' + dateLine + ' · ' + day.n + '일차</span>' +
+    '<span>오늘의 주제</span>' +
+    '<b class="topic">' + esc(day.t) + '</b>' +
+    '<p>' + (preview
+      ? '내일 만날 한자를 미리 봐요. 오늘 기록은 그대로 두고요.'
+      : '한자를 외우지 않아도, 말의 뜻을 풀어 보면 저절로 기억에 남아요.') + '</p>' +
+    '<button class="back" type="button" data-act="vocab">어휘 모아보기 ' + SVG.arrow + '</button>';
   note.querySelectorAll('[data-act="vocab"]').forEach((b) => b.addEventListener('click', () => setTab('vocab')));
+
+  // 레일 퀴즈 바로가기
+  const rq = document.getElementById('railQuiz');
+  if (rq) rq.onclick = () => setTab('quiz');
 
   renderHeader();
 }
-
 /* ---------------- 말뜻 퀴즈 (한자 조합 → 뜻 고르기) ---------------- */
 function quizPool() {
   let pool = [];
@@ -1045,7 +1043,7 @@ function quizOrder() {
   const pool = quizPool();
   const r = rng(hash(todayStr() + '|' + state.subject + '|' + state.quiz.round));
   const arr = shuffle(pool.slice(), r);
-  return arr.slice(0, Math.min(5, arr.length)).map((w) => ({ id: w.w, w }));
+  return arr.slice(0, Math.min(3, arr.length)).map((w) => ({ id: w.w, w }));
 }
 function bigrams(s) {
   const t = String(s).replace(/[^가-힣a-zA-Z0-9]/g, ' ');
@@ -1254,13 +1252,13 @@ function renderQuiz() {
   renderHanpair(w, q.id in answered || (pick && pick.qid === q.id));
 }
 
-/* 이 문제의 한자 카드 — w가 없으면(결과 화면) 오늘의 3자 */
+/* 이 문제의 한자 카드 — w가 없으면(결과 화면) 오늘의 한자 */
 function renderHanpair(w, reveal) {
   const hp = document.getElementById('hanpair');
   if (!hp) return;
   if (!w) {
     const todayChars = charsOf(todayDay());
-    hp.innerHTML = '<div class="hp-head">오늘의 3자</div>' +
+    hp.innerHTML = '<div class="hp-head">오늘의 한자</div>' +
       todayChars.map((h) => {
         const ok = state.seen.includes(h.c);
         return '<div class="hp-row" style="margin-bottom:8px">' +
@@ -1280,36 +1278,53 @@ function renderHanpair(w, reveal) {
       : '한자 뜻을 하나씩 이어 붙여 보면 답이 보여요.') + '</div>';
 }
 
-/* ---------------- 어휘 모아보기 ---------------- */
+/* ---------------- 어휘 모아보기 (배운 것만 차곡차곡) ---------------- */
+function learnedCharList() {
+  const set = new Set(state.learnedChars);
+  return DATA.hanja.filter((h) => set.has(h.c)).sort((a, b) => a.day - b.day);
+}
 function renderVocab() {
   const q = searchQ.toLowerCase();
-  let learnt = 0;
-  Object.keys(state.learned).forEach((k) => { if (BY_WORD[k]) learnt++; });
+  const learned = learnedCharList();
+  const learnedWordN = learned.reduce((n, h) => n + h.words.length, 0);
+  const vsum = document.getElementById('vsum');
+  const grid = document.getElementById('vgrid');
 
-  const groups = DATA.hanja.map((h) => {
+  if (!learned.length) {
+    vsum.innerHTML = '지금까지 배운 한자 <b>0자</b> · 어휘 <b>0개</b>';
+    grid.innerHTML = '<div class="vempty" style="grid-column:1/-1"><b>아직 모인 어휘가 없어요</b>' +
+      '<p>오늘의 한자를 보고 나면 배운 어휘들이 여기에 차곡차곡 모여요.</p>' +
+      '<button class="btn primary small" type="button" data-act="gohome">' + SVG.book + ' 오늘의 한자 보러 가기</button></div>';
+    grid.querySelector('[data-act="gohome"]').addEventListener('click', () => setTab('home'));
+    return;
+  }
+
+  const groups = learned.map((h) => {
     const words = h.words.filter((w) => {
       if (!subjMatch(w)) return false;
-      if (onlyLearned && !state.learned[w.w]) return false;
       if (!q) return true;
       return (w.w + w.h + w.m + h.hun).toLowerCase().includes(q);
     });
     return { h, words };
   }).filter((g) => g.words.length);
 
-  const total = groups.reduce((n, g) => n + g.words.length, 0);
-  const subjTxt = state.subject === '전체' ? '초3 교과서 어휘' : state.subject + ' 어휘';
-  const head = onlyLearned ? (q ? '익힌 어휘 중 찾은 것' : '익힌 어휘') : (q ? '찾은 ' : '') + subjTxt;
-  document.getElementById('vsum').innerHTML =
-    head + ' <b>' + total + '개</b>' +
-    (onlyLearned ? '' : ' 수록 · 지금까지 익힌 어휘 <b>' + learnt + '개</b>');
+  const found = groups.reduce((n, g) => n + g.words.length, 0);
+  const filtered = state.subject !== '전체' || !!q;
+  vsum.innerHTML = '지금까지 배운 한자 <b>' + learned.length + '자</b> · 어휘 <b>' + learnedWordN + '개</b>' +
+    (filtered ? ' · 찾은 어휘 <b>' + found + '개</b>' : '');
 
-  const grid = document.getElementById('vgrid');
   if (!groups.length) {
-    grid.innerHTML = '<div class="vempty" style="grid-column:1/-1"><b>' +
-      (onlyLearned && !q ? '아직 익힌 어휘가 없어요' : '찾는 어휘가 없어요') + '</b>' +
-      (onlyLearned && !q ? '오늘의 한자를 먼저 보고 와요.' : '다른 낱말이나 한자로 찾아보세요.') + '</div>';
+    grid.innerHTML = '<div class="vempty" style="grid-column:1/-1"><b>찾는 어휘가 없어요</b>' +
+      '<p>배운 어휘 안에서 다시 찾아보세요.</p>' +
+      '<button class="btn ghost small" type="button" data-act="reset">전체로 보기</button></div>';
+    grid.querySelector('[data-act="reset"]').addEventListener('click', () => {
+      state.subject = '전체'; searchQ = '';
+      document.getElementById('vsearch').value = '';
+      save(); renderAll();
+    });
     return;
   }
+
   grid.innerHTML = groups.map((g) => {
     const h = g.h;
     return '<section class="card vgroup">' +
@@ -1318,12 +1333,10 @@ function renderVocab() {
       '<span class="vg-n">' + g.words.length + '개</span></header>' +
       '<ul class="vrows">' + g.words.map((w) =>
         '<li class="vrow"><span class="vw"><b>' + hl(w.w) + '</b><span class="h">' + w.h + '</span></span>' +
-          '<span class="vm">' + hl(w.m) + '</span>' +
-          '<i class="learnt' + (state.learned[w.w] ? '' : ' off') + '" title="' + (state.learned[w.w] ? '익힌 어휘' : '아직') + '"></i></li>'
+          '<span class="vm">' + hl(w.m) + '</span></li>'
       ).join('') + '</ul></section>';
   }).join('');
 }
-
 /* ---------------- 시작 ---------------- */
 registerSW();
 boot();
