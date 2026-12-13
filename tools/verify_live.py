@@ -112,8 +112,8 @@ with sync_playwright() as p:
         check(f'{tag}: 오늘의 한자 1자', info['glyph'] == TODAY['hanja'][0], got=info['glyph'], want=TODAY['hanja'][0])
         check(f'{tag}: 어휘 카드 3개', info['cards'] == TODAY_WORDS, cards=info['cards'])
 
-        shot(page, {'1368': 'hanja_v110r2_live_home_1368.png',
-                    '412': 'hanja_v110r2_live_home_412.png'}.get(tag, f'_live_home_{tag}.png'))
+        shot(page, {'1368': 'hanja_v110r2_home_1368.png',
+                    '412': 'hanja_v110r2_home_412.png'}.get(tag, f'_live_home_{tag}.png'))
 
         # 내일 한자 미리보기 → 오늘로
         page.locator('#homeActions [data-act="nextday"]').click()
@@ -132,7 +132,7 @@ with sync_playwright() as p:
         tiles = page.locator('#qmain .qcard .qt').all_inner_texts()
         check(f'{tag}: 한자 조합 카드', len(tiles) >= 2, tiles=tiles)
         if tag == '1368':
-            shot(page, 'hanja_v110r2_live_quiz_1368.png')
+            shot(page, 'hanja_v110r2_quiz_1368.png')
         audit = page.evaluate(AUDIT)
         check(f'{tag}: 퀴즈 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
 
@@ -145,7 +145,7 @@ with sync_playwright() as p:
         groups = page.locator('.vgroup').count()
         check(f'{tag}: 모아보기 = 배운 한자만', '지금까지 배운 한자 1자' in vsum and groups == 1, vsum=vsum, groups=groups)
         if tag == '1368':
-            shot(page, 'hanja_v110r2_live_vocab_1368.png')
+            shot(page, 'hanja_v110r2_vocab_1368.png')
         audit = page.evaluate(AUDIT)
         check(f'{tag}: 모아보기 배치', audit['sw'] <= audit['cw'] and not audit['over'] and not audit['cut'], **audit)
         ctx.close()
