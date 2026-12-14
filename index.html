@@ -2140,7 +2140,7 @@ function openCalDay(ds) {
   const words = keys.map((w) => BY_WORD[w]).filter(Boolean);
   const c = Number(q && q.correct) || 0, n = Number(q && q.total) || 0, wr = Number(q && q.wrong) || 0;
 
-  const head = '<div class="dayhead"><div><h2>' + (mo + 1) + '월 ' + dd + '일' +
+  const head = '<div class="dayhead"><div><h2>' + mo + '월 ' + dd + '일' +
       (dayN ? '<span class="dnum">' + dayN + '일차</span>' : '') + '</h2>' +
       '<div class="sub">' + esc(day ? day.t : (done ? '말뜻 퀴즈 완료' : '배운 날')) + '</div></div>' +
     '<button class="mclose" type="button" data-act="day-close" aria-label="닫기">✕</button></div>';
