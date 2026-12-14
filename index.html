@@ -291,6 +291,53 @@ svg{flex:none}
 .q-result .miss .mp{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line-soft)}
 .q-result .acts{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
 
+/* 완료 화면 — 요약 카드 아래에 오늘 푼 문제 복기(질문·보기·내가 고른 답) */
+.q-done{display:flex;flex-direction:column;gap:12px;margin:auto 0;flex:none}
+.q-done .q-result{margin:0}
+.q-review{border:1px solid var(--line-soft);border-radius:10px;background:var(--card);padding:15px 18px 16px}
+.rv-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:9px;
+  border-bottom:1px solid var(--line-soft)}
+.rv-head .lbl{font-size:10.5px;letter-spacing:.16em;color:var(--muted)}
+.rv-head .hint{font-size:11px;color:var(--muted)}
+.rv-item{padding:11px 0 12px;border-bottom:1px solid var(--line-soft)}
+.rv-item:last-child{border-bottom:0;padding-bottom:1px}
+.rv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.rv-n{width:19px;height:19px;border-radius:50%;border:1px solid var(--line);color:var(--muted);
+  display:grid;place-items:center;font-family:var(--serif);font-size:11px;font-weight:700;flex:none;line-height:1}
+.rv-chars{display:inline-flex;align-items:center;gap:4px;flex:none}
+.rv-chars .h{font-family:var(--brush);font-size:19px;line-height:1;color:var(--ink)}
+.rv-chars .p{font-family:var(--serif);font-size:10px;color:#B4A68D;line-height:1}
+.rv-chars .eq{font-family:var(--serif);font-size:12px;color:#B4A68D;line-height:1;margin:0 1px}
+.rv-word{font-size:14.5px;font-weight:700;letter-spacing:-.04em;line-height:1.2}
+.rv-word .hj{font-family:var(--serif);font-size:11px;font-weight:400;color:#9C9078;letter-spacing:.06em;margin-left:6px}
+.rv-badge{margin-left:auto;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;white-space:nowrap;flex:none;letter-spacing:0}
+.rv-badge svg{display:block}
+.rv-badge.ok{background:#F3EBD8;border:1px solid #DCC38E;color:#6E5723}
+.rv-badge.no{background:var(--seal-soft);border:1px solid #D6A797;color:#8B4536}
+.rv-q{margin-top:5px;font-size:11.5px;color:var(--muted);line-height:1.5;letter-spacing:-.01em}
+.rv-q .hn{color:var(--ink-2)}
+.rv-q .he{margin-left:3px}
+.rv-rows{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.rv-row{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 8px;border-radius:6px;
+  border:1px solid var(--line-soft);background:var(--paper-2);min-width:0}
+.rv-row .lab{font-size:10px;color:var(--muted);flex:none;width:57px;letter-spacing:-.01em}
+.rv-row .no{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-family:var(--serif);font-size:10px;font-weight:700;line-height:1;border:1px solid var(--line);color:var(--muted)}
+.rv-row .txt{font-size:13px;font-weight:700;letter-spacing:-.03em;line-height:1.4;min-width:0}
+.rv-row .mk{margin-left:auto;flex:none;display:grid;place-items:center;color:var(--muted)}
+.rv-row.ok{background:#F6EFDC;border-color:#DFCB9E}
+.rv-row.ok .no{background:var(--ink);border-color:var(--ink);color:var(--paper-2)}
+.rv-row.ok .mk{color:var(--ink)}
+.rv-row.no{background:#FBF1EC;border-color:#E2C6B8}
+.rv-row.no .no{background:var(--seal);border-color:var(--seal);color:#FBF3E4}
+.rv-row.no .txt{color:#7E4A3B}
+.rv-row.no .mk{color:#8B4536}
+.rv-ex{margin-top:6px;padding-left:9px;border-left:2px solid var(--line);font-size:11.5px;line-height:1.55;
+  color:var(--ink-2);letter-spacing:-.02em}
+.rv-ex i{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-right:5px}
+.rv-legacy{font-size:11.5px;color:var(--muted);line-height:1.6;padding-top:10px}
+
 /* ---------------- 어휘 모아보기 ---------------- */
 .view.vocab{flex-direction:column;padding:22px 48px 0;gap:14px}
 .vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:none}
@@ -365,15 +412,24 @@ svg{flex:none}
 .cal-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
   grid-auto-rows:minmax(0,1fr);gap:6px;padding-top:8px}
 .cday{position:relative;min-width:0;border:1px solid rgba(222,209,184,.5);border-radius:6px;padding:7px 8px 6px;
-  display:flex;flex-direction:column;gap:3px}
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+  transition:border-color .12s,background .12s,box-shadow .12s}
+/* 기록이 있는 칸 — 눌러서 그날 배운 한자·어휘를 본다 */
+.cday[data-ds]{cursor:pointer}
+.cday[data-ds]:hover{border-color:#C9AE72;box-shadow:0 1px 6px rgba(154,123,51,.14)}
+.cday[data-ds].is-done:hover{box-shadow:inset 0 0 0 1px rgba(201,174,114,.55),0 1px 6px rgba(154,123,51,.16)}
+.cday[data-ds]:focus-visible{outline:2px solid #B3A480;outline-offset:1px}
+.cday[data-ds]:active{box-shadow:inset 0 0 0 1px rgba(201,174,114,.5)}
 .cday.empty{border-color:transparent}
 .cday .cd-n{font-family:var(--serif);font-size:17px;line-height:1;color:#A99A7E;letter-spacing:0}
 .cday.is-done{background:linear-gradient(158deg,#F7E7BE,#EFDCAD);border-color:#DCC38E;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
 .cday.is-done .cd-n{color:#6E5723;font-weight:700}
 .cday .cd-ok{position:absolute;top:8px;right:9px;font-size:14px;line-height:1;color:#8A6D2A}
-.cday .cd-c{font-family:var(--brush);font-size:30px;line-height:1.1;color:#8A6D2A;margin:auto 0}
-.cday .cd-s{font-size:12px;line-height:1.2;color:#8D7639;letter-spacing:.02em}
+/* 칸 한가운데에 오는 한자 — 날짜는 위, 점수는 아래 */
+.cday .cd-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:var(--brush);font-size:38px;line-height:1;color:#8A6D2A;pointer-events:none}
+.cday .cd-s{align-self:center;margin-top:auto;font-size:12px;line-height:1.2;color:#8D7639;letter-spacing:.02em}
 .cday.is-today{border:1px dashed #B3A480;background:rgba(246,240,227,.65)}
 .cday.is-today .cd-n{color:var(--ink);font-weight:700}
 .cday.is-done.is-today{background:linear-gradient(158deg,#F7E7BE,#EFDCAD);border-style:solid;border-color:#C9AE72;
@@ -432,6 +488,42 @@ svg{flex:none}
 .mfoot{display:flex;align-items:center;gap:8px;padding:13px 20px 15px;border-top:1px solid var(--line-soft)}
 .mfoot .sp{flex:1}
 .mfoot .note{font-size:11px;color:var(--muted)}
+
+/* ---------------- 그날 배운 한자 · 어휘 (학습 달력) ---------------- */
+.mcard.wide{width:min(660px,100%)}
+.dayhead{display:flex;align-items:flex-start;gap:12px;padding:16px 20px 14px;border-bottom:1px solid var(--line-soft)}
+.dayhead h2{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:-.04em;line-height:1.2}
+.dayhead h2 .dnum{font-family:var(--serif);font-size:12.5px;font-weight:400;color:var(--muted);margin-left:8px;letter-spacing:0}
+.dayhead .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+.dayhead .mclose{margin-left:auto;flex:none}
+.daybody{padding:15px 20px 4px;display:flex;flex-direction:column;gap:13px}
+.daychar{display:flex;align-items:center;gap:15px;padding:13px 15px;border:1px solid var(--line-soft);
+  border-radius:10px;background:var(--paper-2);min-width:0}
+.daychar .glyph{width:82px;height:82px;flex:none;display:grid;place-items:center;border:1px solid var(--line);
+  border-radius:8px;background:var(--card);font-family:var(--brush);font-size:54px;line-height:1;color:var(--ink)}
+.daychar .txt{min-width:0}
+.daychar .txt b{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:-.04em}
+.daychar .txt .core{font-size:12.5px;color:var(--ink-2);line-height:1.6;margin-top:5px;letter-spacing:-.02em}
+.dayres{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2)}
+.dayres .pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid #DCC38E;
+  background:#F3EBD8;color:#6E5723;display:inline-flex;align-items:center;gap:4px}
+.dayres .pill.none{border-color:var(--line-soft);background:var(--card);color:var(--muted);font-weight:500}
+.dw-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
+.dw-head .n{font-family:var(--serif);font-size:12px;color:var(--ink-2);letter-spacing:0}
+.dw{padding:9px 0 10px;border-top:1px solid var(--line-soft)}
+.dw-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dw-tiles{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap}
+.dw-tile{display:flex;flex-direction:column;align-items:center}
+.dw-tile .h{font-family:var(--brush);font-size:22px;line-height:1.1;color:var(--ink)}
+.dw-tile .u{font-size:9.5px;color:var(--muted);letter-spacing:-.02em;white-space:nowrap}
+.dw-tiles .p{font-family:var(--serif);font-size:11px;color:#B4A68D;line-height:25px}
+.dw-w{display:flex;align-items:baseline;gap:8px;margin-top:5px}
+.dw-w b{font-size:19px;font-weight:700;letter-spacing:-.045em;line-height:1.2}
+.dw-w .hj{font-family:var(--serif);font-size:11.5px;color:#9C9078;letter-spacing:.12em}
+.dw-m{font-size:14px;line-height:1.5;margin-top:2px;letter-spacing:-.03em}
+.dw-e{margin-top:5px;padding-left:8px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.dw-e i{font-style:normal;font-size:9.5px;letter-spacing:.14em;color:var(--muted);margin-right:4px}
 
 /* 잠금 — 스텔스 키패드 (누른 숫자가 화면에 티 나지 않게: hover·누름·포커스에 변화 없음) */
 .lock{padding:24px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:0}
@@ -530,7 +622,7 @@ svg{flex:none}
   .cal-grid{gap:5px;padding-top:6px}
   .cday{padding:5px 6px;border-radius:7px;gap:2px}
   .cday .cd-n{font-size:15px}
-  .cday .cd-c{font-size:24px}
+  .cday .cd-c{font-size:36px}
   .cday .cd-s{font-size:10.5px}
   .cday .cd-ok{font-size:12.5px}
   .cal-foot{padding-top:7px;margin-top:7px;font-size:10.5px}
@@ -753,7 +845,32 @@ svg{flex:none}
   .q-result{padding:20px 16px}
   .q-result .score b{font-size:36px}
   .q-result .msg{font-size:14px}
-  /* vocab */
+  /* 오늘 푼 문제 복기 */
+  .q-done{gap:10px;margin:0}
+  .q-review{padding:11px 13px 12px}
+  .rv-head{padding-bottom:7px}
+  .rv-item{padding:9px 0 10px}
+  .rv-chars .h{font-size:17px}
+  .rv-word{font-size:13.5px}
+  .rv-badge{font-size:9.5px;padding:2px 7px}
+  .rv-q{font-size:10.5px}
+  .rv-row{padding:4px 7px 4px 6px;gap:6px}
+  .rv-row .lab{font-size:9px;width:48px}
+  .rv-row .txt{font-size:11.5px}
+  .rv-ex{font-size:10.5px}
+  /* 그날 배운 한자 · 어휘 */
+  .dayhead{padding:13px 15px 11px}
+  .dayhead h2{font-size:17px}
+  .dayhead h2 .dnum{font-size:11px;margin-left:6px}
+  .daybody{padding:12px 15px 2px;gap:11px}
+  .daychar{padding:11px 12px;gap:12px}
+  .daychar .glyph{width:66px;height:66px;font-size:44px}
+  .daychar .txt b{font-size:18px}
+  .daychar .txt .core{font-size:11.5px}
+  .dw-w b{font-size:17px}
+  .dw-m{font-size:13px}
+  .dw-e{font-size:11.5px}
+
   .view.vocab{padding:12px 16px 0}
   .qbadge{margin-left:0;font-size:9px;padding:2px 7px 2px 6px;gap:4px}
   .qbadge svg{width:10px;height:10px}
@@ -769,7 +886,7 @@ svg{flex:none}
   .cday{padding:4px 4px 3px;border-radius:6px;gap:1px}
   .cday .cd-n{font-size:12px}
   .cday .cd-ok{font-size:10.5px;top:3px;right:4px}
-  .cday .cd-c{font-size:18px}
+  .cday .cd-c{font-size:21px}
   .cday .cd-s{font-size:9px}
   .cal-grid{flex:none;grid-auto-rows:minmax(52px,7.4vh)}
   .cday.is-today .cd-t{display:none}
@@ -973,11 +1090,17 @@ const BRUSH_RULE = '<svg class="hun-rule" width="126" height="7" viewBox="0 0 12
   '<path d="M2 4.4c18-2.1 34-2.9 52-2.6 22 .4 42 1.9 70 2.4" fill="none" stroke="#1C1B18" stroke-width="2.6" stroke-linecap="round" opacity=".62" filter="url(#roughInk)"/></svg>';
 
 /* ---------------- 상태 ---------------- */
+/* 퀴즈 한 판의 상태 — 다시 풀면 통째로 새로 시작한다.
+   picks: 문항별로 고른 보기 번호(다시 고르기까지 순서대로)
+   options: 그때 화면에 떠 있던 보기 4개(뜻) — 나중에 복기할 때 그대로 다시 보여 준다 */
+function freshQuiz(round) {
+  return { answered: {}, round: Number(round) || 0, finished: false, picks: {}, options: {} };
+}
 function baseState() {
   return {
     v: 2, date: todayStr(), seen: [], learned: {}, learnedChars: [],
     learnedDays: {}, quizHistory: {}, tab: 'home', char: null, today: null,
-    offset: 0, subject: '전체', quiz: { answered: {}, round: 0, finished: false }, savedAt: 0,
+    offset: 0, subject: '전체', quiz: freshQuiz(0), savedAt: 0,
     /* resetAt: 마지막으로 학습 기록을 비운 시각 — 이보다 옛 기록은 다시 살리지 않는다
        purged: 일부러 뺀 한자(옛 3자 시절 잔재) — 시트에서 다시 당겨와도 되살리지 않는다
        fix: 기록 정리 규칙 판 번호 (한 번만 돈다) */
@@ -994,7 +1117,9 @@ function loadState() {
     const merged = Object.assign(base, s);
     merged.v = 2;
     if (s.v === 1) merged.legacyBackfill = true;
-    merged.quiz = Object.assign({ answered: {}, round: 0, finished: false }, s.quiz || {});
+    merged.quiz = Object.assign(freshQuiz(0), s.quiz || {});
+    if (!merged.quiz.picks || typeof merged.quiz.picks !== 'object') merged.quiz.picks = {};
+    if (!merged.quiz.options || typeof merged.quiz.options !== 'object') merged.quiz.options = {};
     if (!Array.isArray(merged.learnedChars)) merged.learnedChars = [];
     if (!merged.learned || typeof merged.learned !== 'object') merged.learned = {};
     if (!merged.learnedDays || typeof merged.learnedDays !== 'object') merged.learnedDays = {};
@@ -1007,7 +1132,7 @@ function loadState() {
       merged.seen = [];
       merged.offset = 0;
       merged.today = null;
-      merged.quiz = { answered: {}, round: 0, finished: false };
+      merged.quiz = freshQuiz(0);
     }
     if (merged.today && (typeof merged.today !== 'object' || !Array.isArray(merged.today.words))) merged.today = null;
     if (!SUBJ.includes(merged.subject)) merged.subject = '전체';
@@ -1179,6 +1304,11 @@ function bind() {
   document.getElementById('gearBtn').addEventListener('click', openSettings);
   document.getElementById('calPrev').addEventListener('click', () => calStep(-1));
   document.getElementById('calNext').addEventListener('click', () => calStep(1));
+  /* 달력 칸(기록이 있는 날) — 누르면 그날 배운 한자·어휘 팝업 */
+  document.getElementById('calgrid').addEventListener('click', (e) => {
+    const cell = e.target.closest ? e.target.closest('[data-ds]') : null;
+    if (cell) openCalDay(cell.dataset.ds);
+  });
   document.querySelectorAll('#filters .chip').forEach((c) => c.addEventListener('click', () => {
     state.subject = c.dataset.subj; save(); renderAll();
   }));
@@ -1319,9 +1449,43 @@ function recordQuiz() {
   const wrong = order.filter((q) => ans[q.id] === 'wrong').length;
   state.quizHistory[todayStr()] = {
     answered: Object.assign({}, ans), correct: correct, wrong: wrong,
-    total: order.length, finished: !!state.quiz.finished, at: Date.now()
+    total: order.length, finished: !!state.quiz.finished, at: Date.now(),
+    items: quizItems(order)
   };
   if (state.quiz.finished) { registerLearned(); renderHeader(); }
+}
+
+/* 오늘 푼 문제를 그대로 되짚어 볼 수 있게 문제·보기·고른 답을 한 벌로 묶는다.
+   (완료 화면의 복기 리스트 + 기기를 바꿔도 같은 내용이 남도록 기록에 함께 넣는다) */
+function quizItems(order) {
+  const qb = state.quiz || {};
+  const optSets = (qb.options && typeof qb.options === 'object') ? qb.options : {};
+  const pickMap = (qb.picks && typeof qb.picks === 'object') ? qb.picks : {};
+  const list = Array.isArray(order) ? order : quizOrder();
+  const out = [];
+  list.forEach((q, i) => {
+    const set = Array.isArray(optSets[q.id]) ? optSets[q.id] : null;
+    if (!set || !set.length) return;
+    const answer = set.findIndex((o) => o && o.w === q.w.w);
+    out.push({
+      n: i + 1, id: q.id, w: q.w.w, h: q.w.h || '', s: q.w.s || '', e: q.w.e || '',
+      build: (q.w.build || []).map((b) => ({ c: b.c, hun: b.hun, eum: b.eum })),
+      options: set.map((o) => ({ w: o.w, m: o.m })),
+      answer: answer >= 0 ? answer : 0,
+      picks: (Array.isArray(pickMap[q.id]) ? pickMap[q.id] : []).filter((n) => n >= 0 && n < set.length)
+    });
+  });
+  return out;
+}
+/* 보기를 고를 때마다 그 순간의 보기 4개와 고른 번호를 남긴다(새로고침해도 남게 state 에 둔다) */
+function notePick(q, options, idx) {
+  const qb = state.quiz;
+  if (!qb) return;
+  if (!qb.options || typeof qb.options !== 'object') qb.options = {};
+  if (!qb.picks || typeof qb.picks !== 'object') qb.picks = {};
+  qb.options[q.id] = options.map((o) => ({ w: o.w, m: o.m }));
+  if (!Array.isArray(qb.picks[q.id])) qb.picks[q.id] = [];
+  if (qb.picks[q.id].indexOf(idx) < 0) qb.picks[q.id].push(idx);
 }
 
 function renderAll() {
@@ -1564,23 +1728,31 @@ function renderQuiz() {
     '<b>' + (state.quiz.finished ? order.length + '문제 완료' : (qIndex + 1) + ' / ' + order.length) + '</b>' +
     '<span class="segs">' + segsHtml + '</span><span>맞은 ' + correct + '</span>';
 
-  if (state.quiz.finished || (pos < 0 && pickIdx < 0)) {
+  if (state.quiz.finished || quizFinished(state.quizHistory[todayStr()]) || (pos < 0 && pickIdx < 0)) {
+    const rec = state.quizHistory[todayStr()] || {};
+    const items = (Array.isArray(rec.items) && rec.items.length) ? rec.items : quizItems(order);
     const missed = order.filter((q) => answered[q.id] === 'wrong').map((q) => q.w.w);
     main.innerHTML =
+      '<div class="q-done">' +
       '<section class="q-result">' +
         '<span class="lbl">말뜻 퀴즈 완료</span>' +
         '<div class="score"><b>' + correct + '</b><span>/ ' + order.length + '문제를 맞혔어요</span></div>' +
         '<p class="msg">' + (correct === order.length
           ? '한자 조합만 보고도 뜻을 모두 짚었어요. 오늘은 여기서 다 익힌 셈이에요.'
           : '틀린 문제는 한자 뜻을 하나씩 이어 붙여 다시 읽어 보면 금방 이해돼요.') + '</p>' +
-        (missed.length ? '<div class="miss">' + missed.map((w) => '<span class="mp">' + esc(w) + '</span>').join('') + '</div>' : '') +
+        (missed.length && !items.length
+          ? '<div class="miss">' + missed.map((w) => '<span class="mp">' + esc(w) + '</span>').join('') + '</div>'
+          : '') +
         '<div class="acts">' +
           '<button class="btn primary small" type="button" data-act="retry">' + SVG.undo + ' 다시 풀기</button>' +
           '<button class="btn ghost small" type="button" data-act="vocab">' + SVG.book + ' 어휘 모아보기</button>' +
         '</div>' +
-      '</section>';
+      '</section>' +
+      reviewSection(items, rec) +
+      '</div>';
     main.querySelector('[data-act="retry"]').addEventListener('click', () => {
-      state.quiz.answered = {}; state.quiz.round += 1; state.quiz.finished = false; pick = null;
+      state.quiz = freshQuiz(Number(state.quiz.round || 0) + 1);
+      pick = null;
       recordQuiz(); save(); renderQuiz();
     });
     main.querySelector('[data-act="vocab"]').addEventListener('click', () => setTab('vocab'));
@@ -1665,6 +1837,7 @@ function renderQuiz() {
     const ok = options[idx].w === w.w;
     pick = { qid: q.id, idx, correct: ok };
     if (ok) state.quiz.answered[q.id] = 'correct';
+    notePick(q, options, idx);
     recordQuiz();
     if (ok) save();
     renderQuiz();
@@ -1681,6 +1854,62 @@ function renderQuiz() {
   }));
 
   renderHanpair(w, q.id in answered || (pick && pick.qid === q.id));
+}
+
+/* 오늘 푼 문제 복기 — 질문·보기·내가 고른 답·정답을 그대로 다시 보여 준다.
+   맞힌 문제는 고른 답 하나만, 틀린 문제는 고른 답과 정답을 나란히 둔다. */
+function reviewSection(items, rec) {
+  const answered = (rec && rec.answered) || {};
+  if (!Array.isArray(items) || !items.length) {
+    return '<section class="q-review">' +
+      '<div class="rv-head"><span class="lbl">오늘 푼 문제</span></div>' +
+      '<p class="rv-legacy">이 기록은 문제와 고른 답을 남기기 전에 푼 것이라 점수만 볼 수 있어요. ' +
+        '‘다시 풀기’로 한 번 더 풀면 문제와 고른 답이 함께 남아요.</p></section>';
+  }
+  const rows = (it) => {
+    const picks = Array.isArray(it.picks) ? it.picks : [];
+    const last = picks.length ? picks[picks.length - 1] : -1;
+    const opt = (i) => (Array.isArray(it.options) ? it.options[i] : null);
+    const ok = answered[it.id] === 'correct';
+    const answer = Number(it.answer) || 0;
+    const out = [];
+    if (!ok && opt(last)) out.push(rvRow('내가 고른 답', last, opt(last), 'no'));
+    const show = ok && opt(last) ? last : answer;
+    if (opt(show)) out.push(rvRow(ok ? '내가 고른 답' : '정답', show, opt(show), 'ok'));
+    return out.join('');
+  };
+  return '<section class="q-review" aria-label="오늘 푼 문제">' +
+    '<div class="rv-head"><span class="lbl">오늘 푼 문제</span>' +
+      '<span class="hint">' + items.length + '문제 · 한자 조합 → 말뜻 고르기</span></div>' +
+    items.map((it) => {
+      const picks = Array.isArray(it.picks) ? it.picks : [];
+      const ok = answered[it.id] === 'correct';
+      const build = (Array.isArray(it.build) ? it.build : []);
+      const chars_ = build.map((b, i) =>
+        (i ? '<span class="p" aria-hidden="true">+</span>' : '') + '<span class="h">' + esc(b.c) + '</span>').join('');
+      const read = build.map((b) => '<span class="hn">' + esc(b.hun) + '</span><span class="he">' + esc(b.eum) + '</span>')
+        .join(' + ') + josa(build.length ? build[build.length - 1].eum : '', '이가') + ' 만나 만들어진 말의 뜻은?';
+      const badge = ok ? (picks.length > 1 ? '맞음 · 다시 골라' : '맞음') : '틀림';
+      return '<article class="rv-item">' +
+        '<div class="rv-top">' +
+          '<span class="rv-n" aria-hidden="true">' + (Number(it.n) || 0) + '</span>' +
+          '<span class="rv-chars" aria-hidden="true">' + chars_ + '</span>' +
+          '<span class="rv-word">' + esc(it.w) + (it.h ? '<span class="hj">' + esc(it.h) + '</span>' : '') + '</span>' +
+          '<span class="rv-badge ' + (ok ? 'ok' : 'no') + '">' + (ok ? SVG.check : SVG.x) + ' ' + badge + '</span>' +
+        '</div>' +
+        '<p class="rv-q">' + read + '</p>' +
+        '<div class="rv-rows">' + rows(it) + '</div>' +
+        (it.e ? '<p class="rv-ex"><i>예문</i>「' + esc(it.e) + '」</p>' : '') +
+      '</article>';
+    }).join('') +
+  '</section>';
+}
+function rvRow(label, idx, o, cls) {
+  return '<div class="rv-row ' + cls + '">' +
+    '<span class="lab">' + label + '</span>' +
+    '<span class="no" aria-hidden="true">' + (Number(idx) + 1) + '</span>' +
+    '<span class="txt">' + esc(o.m) + '</span>' +
+    '<span class="mk" aria-hidden="true">' + (cls === 'ok' ? SVG.check : SVG.x) + '</span></div>';
 }
 
 /* 모든 어휘를 다 배웠을 때의 퀴즈 화면 */
@@ -1869,7 +2098,13 @@ function renderCal() {
     } else if (ld) {
       tip += ' · 배운 날';
     }
-    html += '<div class="' + cls + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + inner + '</div>';
+    /* 기록이 있는 날(is-done · is-part)은 버튼 — 누르면 그날 배운 한자·어휘 팝업 */
+    if (done || ld) {
+      html += '<button class="' + cls + '" type="button" data-ds="' + ds + '" title="' + esc(tip) + '"' +
+        ' aria-label="' + esc(tip) + ' · 눌러서 그날 배운 한자와 어휘 보기">' + inner + '</button>';
+    } else {
+      html += '<div class="' + cls + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + inner + '</div>';
+    }
   }
   document.getElementById('calgrid').innerHTML = html;
   document.getElementById('calsum').innerHTML = doneN
@@ -1877,8 +2112,66 @@ function renderCal() {
     : (m + 1) + '월은 아직 퀴즈를 끝낸 날이 없어요';
   const tq = state.quizHistory[todayStr()];
   document.getElementById('calnote').innerHTML = quizFinished(tq)
-    ? '오늘 <b>' + (Number(tq.correct) || 0) + '/' + (Number(tq.total) || 0) + ' 완료</b> — 금빛 칸이 푼 흔적이에요'
-    : '오늘 퀴즈를 끝내면 오늘 칸이 금빛으로 채워져요';
+    ? '오늘 <b>' + (Number(tq.correct) || 0) + '/' + (Number(tq.total) || 0) + ' 완료</b> · 금빛 칸을 누르면 그날 배운 한자·어휘가 보여요'
+    : '오늘 퀴즈를 끝내면 오늘 칸이 금빛으로 채워져요 · 금빛 칸을 누르면 그날 한자·어휘가 보여요';
+}
+
+/* 학습 달력에서 날짜를 누르면 — 그날 배운 한자와 어휘를 팝업으로 */
+function openCalDay(ds) {
+  if (!DATA) return;
+  const q = state.quizHistory[ds] || null;
+  const ld = state.learnedDays[ds] || null;
+  if (!q && !ld) return;
+  const done = quizFinished(q);
+  const p = String(ds).split('-');
+  const mo = Number(p[1]), dd = Number(p[2]);
+  const C = DATA.days.length;
+  const dl = Number(ld && ld.n) || 0;
+  let h = null;
+  if (dl) { const day0 = DATA.days[mod(dl - 1, C)]; if (day0) h = HANJA[day0.hanja[0]] || null; }
+  if (!h && ld && Array.isArray(ld.chars)) {
+    for (let i = 0; i < ld.chars.length; i++) { if (HANJA[ld.chars[i]]) { h = HANJA[ld.chars[i]]; break; } }
+  }
+  const dayN = dl || (h ? h.day : 0);
+  const day = dayN ? DATA.days[mod(dayN - 1, C)] : null;
+  const keys = [];
+  ((ld && Array.isArray(ld.words)) ? ld.words : []).forEach((w) => { if (BY_WORD[w] && keys.indexOf(w) < 0) keys.push(w); });
+  if (!keys.length && h) h.words.slice(0, 3).forEach((w) => keys.push(w.w));
+  const words = keys.map((w) => BY_WORD[w]).filter(Boolean);
+  const c = Number(q && q.correct) || 0, n = Number(q && q.total) || 0, wr = Number(q && q.wrong) || 0;
+
+  const head = '<div class="dayhead"><div><h2>' + (mo + 1) + '월 ' + dd + '일' +
+      (dayN ? '<span class="dnum">' + dayN + '일차</span>' : '') + '</h2>' +
+      '<div class="sub">' + esc(day ? day.t : (done ? '말뜻 퀴즈 완료' : '배운 날')) + '</div></div>' +
+    '<button class="mclose" type="button" data-act="day-close" aria-label="닫기">✕</button></div>';
+  const charBox = '<div class="daychar">' +
+      (h ? '<span class="glyph" aria-hidden="true">' + esc(h.c) + '</span>' : '') +
+      '<div class="txt"><b>' + esc(h ? h.hun + ' ' + h.eum : '한자 기록이 없어요') + '</b>' +
+        (h ? '<p class="core">' + esc(h.core) + '</p>' : '') + '</div></div>';
+  const res = '<div class="dayres">' + (done
+      ? '<span class="pill">' + SVG.check + ' 말뜻 퀴즈 ' + c + '/' + n + '</span>' +
+        '<span>맞은 문제 ' + c + ' · 틀린 문제 ' + wr + '</span>'
+      : '<span class="pill none">말뜻 퀴즈는 아직</span>' +
+        '<span>' + (ld ? '이 날은 기록만 남아 있어요' : '') + '</span>') + '</div>';
+  const wordHtml = words.length
+    ? '<div class="dwords"><div class="dw-head"><span>이 날 배운 어휘</span><span class="n">' + words.length + '개</span></div>' +
+      words.map((w) => '<div class="dw">' +
+        '<div class="dw-top"><div class="dw-tiles">' +
+          w.build.map((b, i) => (i ? '<span class="p" aria-hidden="true">+</span>' : '') +
+            '<span class="dw-tile"><span class="h" aria-hidden="true">' + b.c + '</span>' +
+            '<span class="u">' + esc(b.hun + ' ' + b.eum) + '</span></span>').join('') +
+          '</div><span class="tag">' + esc(w.s) + '</span></div>' +
+        '<div class="dw-w"><b>' + esc(w.w) + '</b><span class="hj">' + w.h + '</span></div>' +
+        '<p class="dw-m">' + esc(w.m) + '</p>' +
+        '<p class="dw-e"><i>예문</i>「' + esc(w.e) + '」</p>' +
+      '</div>').join('') + '</div>'
+    : '<p class="rv-legacy">이 날은 어휘 기록이 없어요.</p>';
+
+  openModal(head + '<div class="daybody">' + charBox + res + wordHtml + '</div>' +
+    '<div class="mfoot"><span class="note">' + esc(Number(p[0]) + '년 ' + mo + '월 ' + dd + '일') + '</span><span class="sp"></span>' +
+    '<button class="mini" type="button" data-act="day-close">닫기</button></div>',
+    { cls: 'wide', label: '그날 배운 한자와 어휘' });
+  document.querySelectorAll('#mcard [data-act="day-close"]').forEach((b) => b.addEventListener('click', closeModal));
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -1981,7 +2274,7 @@ function mergeRemote(res) {
     state.resetAt = remoteReset;
     state.learnedChars = []; state.learned = {}; state.learnedDays = {};
     state.quizHistory = {}; state.seen = []; state.purged = {};
-    state.quiz = { answered: {}, round: 0, finished: false }; state.today = null;
+    state.quiz = freshQuiz(0); state.today = null;
     changed++;
   }
   const stale = remoteReset < (Number(state.resetAt || 0) || 0);   // 초기화 이전의 옛 기록
@@ -2045,6 +2338,10 @@ function mergeRemote(res) {
       a.total = Math.max(Number(a.total || 0), Number(b.total || 0));
       a.finished = !!(a.finished || b.finished);
       a.at = Math.max(Number(a.at || 0), Number(b.at || 0));
+      /* 푼 문제·고른 답(복기용) — 이 기기에 없으면 다른 기기 기록에서 가져온다 */
+      if ((!Array.isArray(a.items) || !a.items.length) && Array.isArray(b.items) && b.items.length) {
+        a.items = clone(b.items); changed++;
+      }
     });
   }
   if (r.date && r.date === state.date) {
@@ -2161,11 +2458,15 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
-function openModal(html) {
+function openModal(html, opts) {
   const m = document.getElementById('modal');
-  document.getElementById('mcard').innerHTML = html;
+  const card = document.getElementById('mcard');
+  card.className = 'mcard' + (opts && opts.cls ? ' ' + opts.cls : '');
+  card.innerHTML = html;
+  m.setAttribute('aria-label', (opts && opts.label) || '설정');
   m.hidden = false;
   document.body.style.overflow = 'hidden';
+  card.scrollTop = 0;
 }
 function closeModal() {
   document.getElementById('modal').hidden = true;
@@ -2394,7 +2695,7 @@ function resetProgress() {
   state.quizHistory = {};
   state.seen = [];
   state.today = null;
-  state.quiz = { answered: {}, round: 0, finished: false };
+  state.quiz = freshQuiz(0);
   state.char = null;
   state.offset = 0;
   state.purged = {};
