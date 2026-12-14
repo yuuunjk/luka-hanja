@@ -331,6 +331,71 @@ svg{flex:none}
 .empty b{color:var(--ink);font-size:16px;font-family:var(--serif)}
 .empty .btn{margin-top:6px}
 
+/* ---------------- 퀴즈 완료 흔적 (배지 · 학습 달력) ----------------
+   완료 표시는 인주(화면당 2곳) 대신 금빛 먹물 톤을 쓴다. */
+.qbadge{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:3px 9px 3px 7px;
+  border-radius:999px;background:#F4E8C9;border:1px solid #DECBA0;color:#6E5723;
+  font-size:10.5px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;line-height:1.5}
+.qbadge svg{color:#8A6D2A}
+.view.home.qdone .focus{position:relative;isolation:isolate}
+.view.home.qdone .focus::before{content:'';position:absolute;inset:-8px -10px;border-radius:16px;z-index:-1;
+  background:linear-gradient(100deg,rgba(190,152,70,.15),rgba(190,152,70,.055) 58%,rgba(190,152,70,0))}
+.view.home.qdone .sheet{background:linear-gradient(152deg,#FCF8EC 34%,#F7EACD 100%)}
+.view.home.qdone .wash{background:radial-gradient(closest-side,rgba(154,123,51,.115),rgba(154,123,51,.035) 62%,transparent 78%)}
+.view.home.qdone .hun-rule path{stroke:#8A6D2A;opacity:.6}
+.view.home.qdone .vcard{border-color:#E3D3B2}
+.view.home.qdone .vcard::after{background:#C9AE72}
+
+.view.cal{flex-direction:column;padding:22px 48px 24px;gap:14px}
+.cal-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:none;flex-wrap:wrap}
+.cal-head h2{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:-0.04em}
+.cal-head p{font-size:12px;color:var(--muted);margin-top:4px}
+.cal-head p b{color:var(--ink);font-weight:700}
+.cal-nav{display:flex;align-items:center;gap:5px;flex:none}
+.cal-nav button{width:32px;height:32px;border:1px solid var(--line);border-radius:999px;display:grid;place-items:center;
+  color:var(--ink-2);background:rgba(251,246,234,.6);font-size:15px;line-height:1}
+.cal-nav button:hover{border-color:#C6B79D;color:var(--ink)}
+.cal-nav button:disabled{opacity:.3;cursor:default;border-color:var(--line-soft);color:var(--muted)}
+.cal-nav b{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:-0.02em;min-width:112px;text-align:center}
+.cal-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 16px 13px;
+  border:1px solid var(--line-soft);border-radius:10px;background:var(--card)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding-bottom:8px;
+  border-bottom:1px solid var(--line-soft);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-align:center}
+.cal-dow .sun{color:#9A7B33}
+.cal-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);gap:6px;padding-top:8px}
+.cday{position:relative;min-width:0;border:1px solid rgba(222,209,184,.5);border-radius:6px;padding:7px 8px 6px;
+  display:flex;flex-direction:column;gap:3px}
+.cday.empty{border-color:transparent}
+.cday .cd-n{font-family:var(--serif);font-size:17px;line-height:1;color:#A99A7E;letter-spacing:0}
+.cday.is-done{background:linear-gradient(158deg,#F7E7BE,#EFDCAD);border-color:#DCC38E;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.cday.is-done .cd-n{color:#6E5723;font-weight:700}
+.cday .cd-ok{position:absolute;top:8px;right:9px;font-size:14px;line-height:1;color:#8A6D2A}
+.cday .cd-c{font-family:var(--brush);font-size:30px;line-height:1.1;color:#8A6D2A;margin:auto 0}
+.cday .cd-s{font-size:12px;line-height:1.2;color:#8D7639;letter-spacing:.02em}
+.cday.is-today{border:1px dashed #B3A480;background:rgba(246,240,227,.65)}
+.cday.is-today .cd-n{color:var(--ink);font-weight:700}
+.cday.is-done.is-today{background:linear-gradient(158deg,#F7E7BE,#EFDCAD);border-style:solid;border-color:#C9AE72;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 1px rgba(201,174,114,.35)}
+.cday.is-today .cd-t{font-size:9.5px;letter-spacing:.06em;color:var(--ink-2);margin-top:auto}
+.cday.is-part .cd-n{color:var(--ink-2);font-weight:700}
+.cday.is-part::after{content:'';position:absolute;left:8px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#C6B79D}
+.cday.is-future{border-color:rgba(222,209,184,.3)}
+.cday.is-future .cd-n{color:#CFC3AB}
+.cal-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;
+  border-top:1px solid var(--line-soft);margin-top:9px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.cal-key{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cal-key span{display:inline-flex;align-items:center;gap:6px}
+.cal-key i{width:13px;height:13px;border-radius:4px;display:block;flex:none}
+.cal-key i.done{background:linear-gradient(158deg,#F7E7BE,#EFDCAD);border:1px solid #DCC38E}
+.cal-key i.today{border:1px dashed #B3A480;background:rgba(246,240,227,.65)}
+.cal-key i.part{border:1px solid rgba(222,209,184,.7);background:transparent;position:relative}
+.cal-key i.part::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
+  background:#C6B79D;transform:translate(-50%,-50%)}
+.cal-note{font-size:11.5px;color:var(--ink-2)}
+.cal-note b{color:var(--ink);font-weight:700}
+
 /* ---------------- 설정 · 잠금 ---------------- */
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;
   background:rgba(28,27,24,.46)}
@@ -425,6 +490,7 @@ svg{flex:none}
   .view.home{padding:22px 52px 24px}
   .view.quiz{padding:22px 52px 24px;gap:38px}
   .view.vocab{padding:22px 52px 0}
+  .view.cal{padding:22px 52px 24px}
   .focus{grid-template-columns:282px minmax(0,1fr);gap:48px;min-height:288px}
   .glyph-stage{height:288px}
   .glyph{font-size:226px;margin-left:8px}
@@ -454,6 +520,20 @@ svg{flex:none}
   .view.home .actions{margin-top:14px}
   .view.quiz{padding:9px 46px 10px;gap:26px}
   .view.vocab{padding:11px 46px 0}
+  .view.cal{padding:10px 46px 12px;gap:10px}
+  .cal-head h2{font-size:18px}
+  .cal-head p{font-size:11px;margin-top:3px}
+  .cal-nav button{width:28px;height:28px}
+  .cal-nav b{font-size:13.5px;min-width:96px}
+  .cal-card{padding:10px 12px 9px}
+  .cal-dow{font-size:10px;padding-bottom:6px}
+  .cal-grid{gap:5px;padding-top:6px}
+  .cday{padding:5px 6px;border-radius:7px;gap:2px}
+  .cday .cd-n{font-size:15px}
+  .cday .cd-c{font-size:24px}
+  .cday .cd-s{font-size:10.5px}
+  .cday .cd-ok{font-size:12.5px}
+  .cal-foot{padding-top:7px;margin-top:7px;font-size:10.5px}
   .focus{grid-template-columns:clamp(206px,26vh,282px) minmax(0,1fr);gap:clamp(28px,3.6vh,46px);min-height:clamp(210px,34vh,288px)}
   .glyph-stage{height:clamp(210px,34vh,288px)}
   .glyph{font-size:clamp(170px,28vh,226px);margin-left:2px}
@@ -531,6 +611,9 @@ svg{flex:none}
   .tabbar{padding:8px 26px 0;height:50px}
   .view.home,.view.quiz{flex-direction:column;gap:14px;padding:18px 26px 20px;overflow-y:auto}
   .view.vocab{padding:18px 26px 0}
+  .view.cal{padding:16px 26px 18px}
+  .cal-card{flex:0 0 auto;margin:0}
+  .cal-grid{flex:none;grid-auto-rows:minmax(58px,7.4vh)}
   .focus{grid-template-columns:216px minmax(0,1fr);gap:28px;min-height:216px;align-items:center}
   .glyph-stage{height:216px}
   .glyph{font-size:178px}
@@ -672,6 +755,27 @@ svg{flex:none}
   .q-result .msg{font-size:14px}
   /* vocab */
   .view.vocab{padding:12px 16px 0}
+  .qbadge{margin-left:0;font-size:9px;padding:2px 7px 2px 6px;gap:4px}
+  .qbadge svg{width:10px;height:10px}
+  /* 학습 달력 */
+  .view.cal{padding:10px 16px 12px;gap:10px}
+  .cal-head h2{font-size:18px}
+  .cal-head p{font-size:11px;margin-top:2px}
+  .cal-nav button{width:28px;height:28px;font-size:13px}
+  .cal-nav b{font-size:13px;min-width:92px}
+  .cal-card{padding:9px 8px 8px;border-radius:8px}
+  .cal-dow{font-size:9px;letter-spacing:.06em;padding-bottom:5px;gap:3px}
+  .cal-grid{gap:3px;padding-top:5px}
+  .cday{padding:4px 4px 3px;border-radius:6px;gap:1px}
+  .cday .cd-n{font-size:12px}
+  .cday .cd-ok{font-size:10.5px;top:3px;right:4px}
+  .cday .cd-c{font-size:18px}
+  .cday .cd-s{font-size:9px}
+  .cal-grid{flex:none;grid-auto-rows:minmax(52px,7.4vh)}
+  .cday.is-today .cd-t{display:none}
+  .cal-foot{font-size:10.5px;gap:6px;padding-top:8px;margin-top:7px}
+  .cal-key{gap:9px}
+  .cal-key i{width:11px;height:11px}
   .vhead h2{font-size:18px}
   .vhead p{font-size:11px}
   .search{height:36px}
@@ -743,6 +847,7 @@ svg{flex:none}
       <button class="tab on" data-tab="home" role="tab" aria-selected="true" aria-controls="view-home" type="button">오늘의 한자</button>
       <button class="tab" data-tab="quiz" role="tab" aria-selected="false" aria-controls="view-quiz" type="button">말뜻 퀴즈</button>
       <button class="tab" data-tab="vocab" role="tab" aria-selected="false" aria-controls="view-vocab" type="button">어휘 모아보기</button>
+      <button class="tab" data-tab="cal" role="tab" aria-selected="false" aria-controls="view-cal" type="button">학습 달력</button>
     </div>
     <div class="filters" id="filters" role="group" aria-label="과목 필터">
       <span class="lbl">과목</span>
@@ -803,6 +908,32 @@ svg{flex:none}
     </div>
     <div class="vbody">
       <div class="vgrid" id="vgrid"></div>
+    </div>
+  </section>
+
+  <section class="view cal" id="view-cal" role="tabpanel" aria-label="학습 달력" hidden>
+    <div class="cal-head">
+      <div>
+        <h2>학습 달력</h2>
+        <p id="calsum">이번 달은 아직 퀴즈를 끝낸 날이 없어요</p>
+      </div>
+      <div class="cal-nav">
+        <button id="calPrev" type="button" aria-label="지난달 보기" title="지난달">‹</button>
+        <b id="calmonth">2026년 12월</b>
+        <button id="calNext" type="button" aria-label="다음 달 보기" title="다음 달">›</button>
+      </div>
+    </div>
+    <div class="cal-card">
+      <div class="cal-dow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid" id="calgrid" aria-label="날짜별 학습 기록"></div>
+      <div class="cal-foot">
+        <div class="cal-key" aria-hidden="true">
+          <span><i class="done"></i>퀴즈 완료</span>
+          <span><i class="today"></i>오늘</span>
+          <span><i class="part"></i>배운 날</span>
+        </div>
+        <span class="cal-note" id="calnote"></span>
+      </div>
     </div>
   </section>
 </div>
@@ -985,6 +1116,8 @@ function bind() {
     state.offset = 0; state.tab = 'home'; save(); renderAll();
   });
   document.getElementById('gearBtn').addEventListener('click', openSettings);
+  document.getElementById('calPrev').addEventListener('click', () => calStep(-1));
+  document.getElementById('calNext').addEventListener('click', () => calStep(1));
   document.querySelectorAll('#filters .chip').forEach((c) => c.addEventListener('click', () => {
     state.subject = c.dataset.subj; save(); renderAll();
   }));
@@ -1137,7 +1270,7 @@ function renderAll() {
   document.querySelectorAll('#filters .chip').forEach((c) => c.classList.toggle('on', c.dataset.subj === state.subject));
   // 과목 필터는 어휘 모아보기에서만 — 오늘의 한자·말뜻 퀴즈는 오늘 글자 어휘 3개로 고정
   document.getElementById('filters').hidden = state.tab !== 'vocab';
-  const map = { home: 'view-home', quiz: 'view-quiz', vocab: 'view-vocab' };
+  const map = { home: 'view-home', quiz: 'view-quiz', vocab: 'view-vocab', cal: 'view-cal' };
   Object.entries(map).forEach(([k, id]) => {
     const el = document.getElementById(id);
     const on = k === state.tab;
@@ -1147,6 +1280,7 @@ function renderAll() {
   if (state.tab === 'home') renderHome();
   if (state.tab === 'quiz') renderQuiz();
   if (state.tab === 'vocab') renderVocab();
+  if (state.tab === 'cal') renderCal();
 }
 function renderHeader() {
   const done = learnedToday();
@@ -1164,6 +1298,9 @@ function renderHome() {
   renderHeader();
   const s = curSession();
   const preview = state.offset !== 0;
+  const qRec = state.quizHistory[todayStr()];
+  const qDone = !preview && quizFinished(qRec);
+  document.getElementById('view-home').classList.toggle('qdone', qDone);
   const hint = document.querySelector('#view-home .sec-head .hint');
   if (hint) hint.hidden = false;
   if (!s || s.allDone) { renderHomeDone(s); return; }
@@ -1175,7 +1312,9 @@ function renderHome() {
   // 가운데 줄 — 오늘의 한자 · N일차 · 주제 (2바퀴부터는 바퀴 표시를 함께)
   const badge = cyc > 1 ? '<span class="cyc">' + cyc + '바퀴<span class="cs"> · 남은 어휘</span></span>' : '';
   const head = '<div class="eyebrow">' + badge + '<span class="dash" aria-hidden="true"></span>' +
-    (preview ? '내일의 한자' : '오늘의 한자') + ' · ' + day.n + '일차 · <span class="tp">' + esc(day.t) + '</span></div>';
+    (preview ? '내일의 한자' : '오늘의 한자') + ' · ' + day.n + '일차 · <span class="tp">' + esc(day.t) + '</span>' +
+    (qDone ? '<span class="qbadge" aria-label="오늘 말뜻 퀴즈 ' + (Number(qRec.correct) || 0) + '문제 맞힘">' + SVG.check +
+      ' 오늘 퀴즈 완료 · ' + (Number(qRec.correct) || 0) + '/' + (Number(qRec.total) || 0) + '</span>' : '') + '</div>';
   const body = '<h2 class="hun">' + esc(sel.hun + ' ' + sel.eum) + '</h2>' + BRUSH_RULE +
     '<p class="core"><em class="mark">' + esc(sel.core) + '</em></p>';
   const foot = '<div class="meta">' + (cyc > 1
@@ -1236,6 +1375,7 @@ function renderHome() {
 
 /* 모든 어휘를 다 배웠을 때의 화면 */
 function renderHomeDone() {
+  document.getElementById('view-home').classList.remove('qdone');
   const lc = state.learnedChars.length, lw = learnedWordCount();
   const hint = document.querySelector('#view-home .sec-head .hint');
   if (hint) hint.hidden = true;
@@ -1599,6 +1739,84 @@ function renderVocab() {
           '<span class="vm">' + hl(w.m) + '</span></li>'
       ).join('') + '</ul></section>';
   }).join('');
+}
+
+/* ---------------- 학습 달력 (날짜별 퀴즈 완료 흔적) ----------------
+   금빛으로 채운 칸 = 그날 말뜻 퀴즈를 끝낸 날, 점선 테두리 = 오늘(아직 안 끝냄). */
+let calY = null, calM = null;   // null 이면 이번 달
+function quizFinished(q) { return !!(q && q.finished && Number(q.total) > 0); }
+function calToday() {
+  const d = new Date();
+  return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate() };
+}
+/* 볼 수 있는 가장 이른 달 — 기록이 있는 달까지(없으면 12개월 전) */
+function calMinIdx() {
+  const t = calToday(), curIdx = t.y * 12 + t.m;
+  let min = curIdx - 11;
+  Object.keys(state.quizHistory || {}).concat(Object.keys(state.learnedDays || {})).forEach((k) => {
+    const p = String(k).split('-');
+    if (p.length < 2) return;
+    const idx = Number(p[0]) * 12 + (Number(p[1]) - 1);
+    if (isFinite(idx) && idx < min) min = idx;
+  });
+  return Math.min(min, curIdx);
+}
+function calStep(delta) {
+  const t = calToday(), curIdx = t.y * 12 + t.m;
+  let idx = (calY == null ? curIdx : calY * 12 + calM) + delta;
+  if (idx > curIdx) idx = curIdx;
+  const min = calMinIdx();
+  if (idx < min) idx = min;
+  calY = Math.floor(idx / 12); calM = ((idx % 12) + 12) % 12;
+  renderCal();
+}
+function renderCal() {
+  const t = calToday(), curIdx = t.y * 12 + t.m;
+  const y = calY == null ? t.y : calY, m = calM == null ? t.m : calM;
+  const idx = y * 12 + m;
+  document.getElementById('calmonth').textContent = y + '년 ' + (m + 1) + '월';
+  document.getElementById('calPrev').disabled = idx <= calMinIdx();
+  document.getElementById('calNext').disabled = idx >= curIdx;
+
+  const startDow = new Date(y, m, 1).getDay();
+  const lastDay = new Date(y, m + 1, 0).getDate();
+  let html = '', doneN = 0, corr = 0, tot = 0;
+  for (let i = 0; i < startDow; i++) html += '<div class="cday empty" aria-hidden="true"></div>';
+  for (let d = 1; d <= lastDay; d++) {
+    const ds = y + '-' + pad(m + 1) + '-' + pad(d);
+    const q = state.quizHistory[ds], ld = state.learnedDays[ds];
+    const done = quizFinished(q);
+    const isToday = (y === t.y && m === t.m && d === t.d);
+    const future = idx > curIdx || (idx === curIdx && d > t.d);
+    let cls = 'cday';
+    if (done) cls += ' is-done'; else if (ld) cls += ' is-part';
+    if (isToday) cls += ' is-today'; else if (future) cls += ' is-future';
+    let inner = '<span class="cd-n">' + d + '</span>';
+    let tip = y + '년 ' + (m + 1) + '월 ' + d + '일';
+    if (done) {
+      const c = Number(q.correct) || 0, n = Number(q.total) || 0;
+      doneN++; corr += c; tot += n;
+      const ch = (ld && Array.isArray(ld.chars) && ld.chars.length) ? ld.chars[0] : '';
+      inner += '<span class="cd-ok" aria-hidden="true">✓</span>' +
+        (ch ? '<span class="cd-c" aria-hidden="true">' + esc(ch) + '</span>' : '') +
+        '<span class="cd-s">' + c + '/' + n + '</span>';
+      tip += ' · 말뜻 퀴즈 ' + c + '/' + n + ' 완료';
+    } else if (isToday) {
+      inner += '<span class="cd-t">오늘</span>';
+      tip += ' · 오늘 · 아직 퀴즈 전';
+    } else if (ld) {
+      tip += ' · 배운 날';
+    }
+    html += '<div class="' + cls + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + inner + '</div>';
+  }
+  document.getElementById('calgrid').innerHTML = html;
+  document.getElementById('calsum').innerHTML = doneN
+    ? (m + 1) + '월 퀴즈 완료 <b>' + doneN + '일</b> · 맞힌 문제 <b>' + corr + ' / ' + tot + '</b>'
+    : (m + 1) + '월은 아직 퀴즈를 끝낸 날이 없어요';
+  const tq = state.quizHistory[todayStr()];
+  document.getElementById('calnote').innerHTML = quizFinished(tq)
+    ? '오늘 <b>' + (Number(tq.correct) || 0) + '/' + (Number(tq.total) || 0) + ' 완료</b> — 금빛 칸이 푼 흔적이에요'
+    : '오늘 퀴즈를 끝내면 오늘 칸이 금빛으로 채워져요';
 }
 
 /* ══════════════════════════════════════════════════════════
