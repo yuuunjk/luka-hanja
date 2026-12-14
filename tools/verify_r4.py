@@ -47,7 +47,7 @@ KEY = 'hanja-maltteut-v1'
 CFG_KEY = 'hanja-maltteut-sync'
 PIN_KEY = 'lukaHanja.pin.v1'
 PAT_KEY = 'lukaHanja.pattern.v1'
-CACHE_NAME = 'hanja-maltteut-v1.2.0-r4'
+CACHE_NAME = 'hanja-maltteut-v1.2.0-r5'
 EPOCH = datetime(2026, 12, 13, tzinfo=timezone(timedelta(hours=9)))
 DATA = json.loads((ROOT / 'data' / 'hanja-vocab.json').read_text(encoding='utf-8'))
 HANJA = {h['c']: h for h in DATA['hanja']}
@@ -252,7 +252,7 @@ def state_for(learned, date, offset=0):
     return {'v': 2, 'date': date, 'seen': [], 'learned': {w: True for w in learned},
             'learnedChars': list(ALL_CHARS), 'learnedDays': {}, 'quizHistory': {},
             'tab': 'home', 'char': None, 'today': None, 'offset': offset, 'subject': '전체',
-            'quiz': {'answered': {}, 'round': 0, 'finished': False}, 'savedAt': 1}
+            'quiz': {'answered': {}, 'round': 0, 'finished': False}, 'savedAt': 1, 'fix': 2}
 
 
 def mock_init(payload, ts):
@@ -562,7 +562,7 @@ def quiz_trace_suite(browser, base):
             'quizHistory': {p1: {'answered': {}, 'correct': 2, 'wrong': 1, 'total': 3, 'finished': True, 'at': 1},
                             p2: {'answered': {}, 'correct': 3, 'wrong': 0, 'total': 3, 'finished': True, 'at': 1}},
             'tab': 'cal', 'char': None, 'today': None, 'offset': 0, 'subject': '전체',
-            'quiz': {'answered': {}, 'round': 0, 'finished': False}, 'savedAt': 1}
+            'quiz': {'answered': {}, 'round': 0, 'finished': False}, 'savedAt': 1, 'fix': 2}
     ctx = new_ctx(browser, 1368, 855)
     pg = ctx.new_page()
     pg.add_init_script("localStorage.setItem('%s', %s)" % (KEY, json.dumps(json.dumps(seed, ensure_ascii=False))))
@@ -1062,7 +1062,8 @@ def main():
         p_v1.goto(base, wait_until='networkidle')
         p_v1.wait_for_timeout(600)
         m1 = p_v1.evaluate(STATE_JS)
-        check('v1 기록 — 어휘에서 배운 한자 되살림', m1.get('learnedChars') == ['氣'], chars=m1.get('learnedChars'))
+        # r5부터 화면 열기(어휘만 쌓인) 기록은 '배운 한자'로 세지 않는다 — 말뜻 퀴즈를 끝낸 날만 센다
+        check('v1 기록 — 어휘만 쌓인 기록은 배운 한자로 세지 않음', (m1.get('learnedChars') or []) == [], chars=m1.get('learnedChars'))
         check('v1 기록 — 되살림은 한 번만', 'legacyBackfill' not in m1, keys=[k for k in m1 if 'legacy' in k])
         ctx_v1.close()
 
@@ -1213,7 +1214,7 @@ def main():
         check('버전 1.2.0', meta['version'] == '1.2.0', got=meta['version'])
         check('PWA 아이콘 유지', meta['icon'] == './icons/icon-192.png' and meta['apple'] == './icons/apple-touch-icon.png', **meta)
         check('헤더 漢 인장 유지', meta['seal'] == '漢', seal=meta['seal'])
-        check("sw.js 캐시 이름 r4", "hanja-maltteut-v1.2.0-r4" in (ROOT / 'sw.js').read_text(encoding='utf-8'))
+        check("sw.js 캐시 이름 r5", "hanja-maltteut-v1.2.0-r5" in (ROOT / 'sw.js').read_text(encoding='utf-8'))
 
         # ── 18) 2바퀴 순환 · 추가 어휘 ──────────────────────────
         cycle2_suite(browser, base)

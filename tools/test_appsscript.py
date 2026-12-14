@@ -134,6 +134,57 @@ def main():
     o = json.loads(ctx.eval("doGet({parameter:{action:'ping', key:'1004'}}).text"))
     check('핑 — 배운 한자 2자', o.get('learned') == 2 and o.get('updatedAt', 0) > 0, got=o)
 
+    # 6b) 학습 기록 초기화(resetAt) — 시트의 옛 기록까지 비워진다
+    reset_state = {"v": 2, "at": 5000, "date": "2026-12-14", "resetAt": 5000, "seen": [],
+                   "learnedChars": [], "learned": {}, "learnedDays": {}, "quizHistory": {}}
+    body = json.dumps({"action": "push", "key": "1004", "sentAt": 5000, "state": reset_state}, ensure_ascii=False)
+    ctx.eval(f"var __r0 = {json.dumps(body)};")
+    o = json.loads(ctx.eval("doPost({postData:{contents:__r0}}).text"))
+    check('초기화 push — 0자', o.get('ok') is True and o.get('learned') == 0, got=o)
+    st = json.loads(ctx.eval("doGet({parameter:{action:'pull', key:'1004'}}).text")).get('state') or {}
+    check('초기화 — 시트도 0자', not (st.get('learnedChars') or []) and not (st.get('learnedDays') or {}),
+          got={'chars': st.get('learnedChars'), 'days': st.get('learnedDays')})
+    check('초기화 — resetAt 남음', st.get('resetAt') == 5000, got=st.get('resetAt'))
+
+    # 6c) 옛 기기가 옛 기록(3자)을 다시 push 해도 되살아나지 않는다
+    old_state = {"v": 2, "at": 4000, "date": "2026-12-13", "seen": ["氣"], "offset": 0,
+                 "learnedChars": ["氣", "空", "溫"], "learned": {"공기": True, "온도": True},
+                 "learnedDays": {"2026-12-13": {"n": 1, "chars": ["氣", "空", "溫"], "at": 4000}},
+                 "quizHistory": {}}
+    body = json.dumps({"action": "push", "key": "1004", "sentAt": 4000, "state": old_state}, ensure_ascii=False)
+    ctx.eval(f"var __r1 = {json.dumps(body)};")
+    o = json.loads(ctx.eval("doPost({postData:{contents:__r1}}).text"))
+    check('초기화 뒤 옛 기록 push — 0자 유지', o.get('ok') is True and o.get('learned') == 0, got=o)
+    st = json.loads(ctx.eval("doGet({parameter:{action:'pull', key:'1004'}}).text")).get('state') or {}
+    check('초기화 뒤 옛 3자 — 부활 없음', not (st.get('learnedChars') or []), got=st.get('learnedChars'))
+
+    # 6d) 초기화 뒤에 새로 배운 기록은 정상으로 합쳐진다
+    new_state = {"v": 2, "at": 6000, "date": "2026-12-14", "resetAt": 5000, "seen": ["空"],
+                 "learnedChars": ["空"], "learned": {"공기": True},
+                 "learnedDays": {"2026-12-14": {"n": 2, "chars": ["空"], "words": ["공기"], "at": 6000}},
+                 "quizHistory": {"2026-12-14": {"answered": {"공기": "correct"}, "correct": 1, "wrong": 0, "total": 3, "finished": True, "at": 6000}}}
+    body = json.dumps({"action": "sync", "key": "1004", "sentAt": 6000, "state": new_state}, ensure_ascii=False)
+    ctx.eval(f"var __r2 = {json.dumps(body)};")
+    o = json.loads(ctx.eval("doPost({postData:{contents:__r2}}).text"))
+    check('초기화 뒤 새 기록 — 1자', o.get('ok') is True and o.get('learned') == 1, got=o)
+    st = json.loads(ctx.eval("doGet({parameter:{action:'pull', key:'1004'}}).text")).get('state') or {}
+    check('초기화 뒤 새 기록 — 날짜별 words 도 저장', (st.get('learnedDays') or {}).get('2026-12-14', {}).get('words') == ['공기'],
+          got=(st.get('learnedDays') or {}).get('2026-12-14'))
+
+    # 6e) 일부러 뺀 한자(purged) — 다른 기기가 다시 보내도 합치지 않는다
+    purge_state = {"v": 2, "at": 7000, "date": "2026-12-14", "resetAt": 5000, "seen": [],
+                   "learnedChars": ["氣"], "learned": {"기온": True}, "purged": {"氣": 7000},
+                   "learnedDays": {"2026-12-13": {"n": 1, "chars": ["氣"], "at": 7000}}, "quizHistory": {}}
+    body = json.dumps({"action": "push", "key": "1004", "sentAt": 7000, "state": purge_state}, ensure_ascii=False)
+    ctx.eval(f"var __r3 = {json.dumps(body)};")
+    o = json.loads(ctx.eval("doPost({postData:{contents:__r3}}).text"))
+    check('뺀 한자(purged) — 시트에서도 빠짐', o.get('ok') is True and o.get('learned') == 1, got=o)
+    st = json.loads(ctx.eval("doGet({parameter:{action:'pull', key:'1004'}}).text")).get('state') or {}
+    check('뺀 한자 — 空 만 남음', sorted(st.get('learnedChars') or []) == ['空'] or st.get('learnedChars') == ['空'],
+          got=st.get('learnedChars'))
+    check('뺀 한자 — purged 표시 저장', (st.get('purged') or {}).get('氣') == 7000, got=st.get('purged'))
+    check('뺀 한자 — 그 날 기록도 빠짐', '2026-12-13' not in (st.get('learnedDays') or {}), got=st.get('learnedDays'))
+
     # 7) JSONP callback
     res = ctx.eval("doGet({parameter:{action:'ping', key:'1004', callback:'__cb1'}})")
     out = ctx.get('__cb1' in ctx.get('String') and res) if False else res

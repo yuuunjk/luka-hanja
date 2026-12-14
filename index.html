@@ -977,7 +977,11 @@ function baseState() {
   return {
     v: 2, date: todayStr(), seen: [], learned: {}, learnedChars: [],
     learnedDays: {}, quizHistory: {}, tab: 'home', char: null, today: null,
-    offset: 0, subject: '전체', quiz: { answered: {}, round: 0, finished: false }, savedAt: 0
+    offset: 0, subject: '전체', quiz: { answered: {}, round: 0, finished: false }, savedAt: 0,
+    /* resetAt: 마지막으로 학습 기록을 비운 시각 — 이보다 옛 기록은 다시 살리지 않는다
+       purged: 일부러 뺀 한자(옛 3자 시절 잔재) — 시트에서 다시 당겨와도 되살리지 않는다
+       fix: 기록 정리 규칙 판 번호 (한 번만 돈다) */
+    resetAt: 0, purged: {}, fix: 0
   };
 }
 function loadState() {
@@ -995,6 +999,9 @@ function loadState() {
     if (!merged.learned || typeof merged.learned !== 'object') merged.learned = {};
     if (!merged.learnedDays || typeof merged.learnedDays !== 'object') merged.learnedDays = {};
     if (!merged.quizHistory || typeof merged.quizHistory !== 'object') merged.quizHistory = {};
+    if (!merged.purged || typeof merged.purged !== 'object' || Array.isArray(merged.purged)) merged.purged = {};
+    merged.resetAt = Number(merged.resetAt || 0) || 0;
+    merged.fix = Number(merged.fix || 0) || 0;
     if (merged.date !== todayStr()) {
       merged.date = todayStr();
       merged.seen = [];
@@ -1014,6 +1021,10 @@ let searchQ = '';
 
 function saveLocal() {
   state.savedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+/* 저장 시각(savedAt)을 건드리지 않고 쓰기 — 기기 간 '최근 저장' 비교를 흔들지 않는다 */
+function saveNoStamp() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
 }
 function save() {
@@ -1093,6 +1104,7 @@ async function boot() {
   });
   if (state.char && !HANJA[state.char]) state.char = null;
   migrate();
+  repairLearned();
   bind();
   renderAll();
   autoSyncOnBoot();
@@ -1108,6 +1120,53 @@ function migrate() {
     if (x && !state.learnedChars.includes(x.g)) state.learnedChars.push(x.g);
   });
   save();
+}
+
+/* ── 기록 정리 (한 번만) ──────────────────────────────────
+   '배운 한자'는 저장된 값을 그대로 세지 않고, **말뜻 퀴즈를 끝낸 날의 기록**에서 다시 센다.
+   - 예전 버전(하루 3자 · 화면을 열기만 해도 배운 것으로 치던 때)의 learnedChars 잔재가
+     남아 실제로 공부한 날보다 많이(3/66 처럼) 보이던 것을 바로잡는다.
+   - 그날의 한자(DATA.days[n-1].hanja)가 아닌 글자는 그날 배운 것으로 치지 않는다.
+   - 뺀 글자는 state.purged 에 적어 두어, 시트나 다른 기기에서 다시 당겨와도
+     되살아나지 않게 한다. */
+const FIX_VERSION = 2;
+function repairLearned() {
+  if (!DATA || Number(state.fix || 0) >= FIX_VERSION) return 0;
+  const C = DATA.days.length;
+  const keepChars = [], keepWords = {}, purged = {};
+  Object.keys(state.learnedDays || {}).forEach((d) => {
+    const rec = state.learnedDays[d];
+    if (!rec || typeof rec !== 'object') return;
+    if (!quizFinished(state.quizHistory[d])) return;      // 퀴즈를 끝낸 날만 '배운 날'
+    const n = Number(rec.n) || 0;
+    const day = n ? DATA.days[mod(n - 1, C)] : null;
+    const allowed = day ? day.hanja.slice() : [];
+    const words = Array.isArray(rec.words) ? rec.words.filter((w) => BY_WORD[w]) : [];
+    const keep = [];
+    (Array.isArray(rec.chars) ? rec.chars : []).forEach((c) => {
+      if (!HANJA[c]) return;
+      if (allowed.length && allowed.indexOf(c) < 0) return;   // 그날의 한자가 아니면 뺀다
+      if (keep.indexOf(c) < 0) keep.push(c);
+      if (!keepChars.includes(c)) keepChars.push(c);
+      (words.length ? words : (BY_CHAR[c] || []).slice(0, 3).map((w) => w.w))
+        .forEach((w) => { if (BY_WORD[w]) keepWords[w] = true; });
+    });
+    rec.chars = keep;                     // 날짜별 기록도 그날의 한자만 남긴다
+    if (words.length && !rec.words.length) rec.words = words.slice();
+  });
+  const beforeChars = (state.learnedChars || []).slice();
+  const beforeWords = Object.keys(state.learned || {});
+  const changed = beforeChars.slice().sort().join('|') !== keepChars.slice().sort().join('|') ||
+    beforeWords.slice().sort().join('|') !== Object.keys(keepWords).sort().join('|');
+  state.fix = FIX_VERSION;
+  if (!changed) { saveNoStamp(); return 0; }
+  beforeChars.forEach((c) => { if (!keepChars.includes(c)) purged[c] = Date.now(); });
+  state.learnedChars = keepChars;
+  state.learned = keepWords;
+  state.purged = Object.assign({}, state.purged, purged);
+  saveNoStamp();
+  schedulePush();
+  return beforeChars.length - keepChars.length;
 }
 
 function bind() {
@@ -1246,6 +1305,7 @@ function registerLearned() {
   const s = todaySession();
   if (!s || s.allDone || !s.char) return;
   if (!state.learnedChars.includes(s.char.c)) state.learnedChars.push(s.char.c);
+  if (state.purged) delete state.purged[s.char.c];    // 다시 퀴즈를 끝내면 뺀 표시도 푼다
   s.words.forEach((w) => { state.learned[w.w] = true; });
   recordDay([s.char.c], s.day.n, s.words.map((w) => w.w));
 }
@@ -1871,7 +1931,8 @@ function syncPayload() {
     v: 2, at: Date.now(), app: 'hanja',
     date: state.date, seen: state.seen, offset: state.offset,
     learnedChars: state.learnedChars, learned: state.learned,
-    learnedDays: state.learnedDays, quizHistory: state.quizHistory
+    learnedDays: state.learnedDays, quizHistory: state.quizHistory,
+    resetAt: Number(state.resetAt || 0), purged: state.purged || {}, fix: Number(state.fix || 0)
   };
 }
 function syncPush(cb) {
@@ -1901,31 +1962,62 @@ function syncPull(cb) {
     .catch((e) => { if (cb) cb(false, { error: String((e && e.message) || 'NET') }); });
 }
 
-/* 안전 병합 — 배운 한자·어휘는 합집합, 날짜별 기록은 글자 합집합 + 퀴즈 정답 우선 */
+/* 안전 병합 — 배운 한자·어휘는 합집합, 날짜별 기록은 글자 합집합 + 퀴즈 정답 우선
+   단, '학습 기록 초기화(resetAt)'와 '일부러 뺀 한자(purged)'는 합집합보다 세다.
+   - 이 기기에서 비운 뒤에 만들어진 옛 기록은 다시 살리지 않는다 (예전에는 무조건 합쳐서
+     초기화한 3자가 다음 동기화에서 그대로 되살아났다).
+   - 다른 기기에서 더 최근에 비웠다면 이 기기도 그 빈 기록을 따른다. */
 function mergeRemote(res) {
   const r = (res && res.state) ? res.state : res;
   if (!r || typeof r !== 'object') return 0;
   let changed = 0;
   const localAt = Number(state.savedAt || 0);
   const remoteAt = Number(r.at || res.updatedAt || 0);
+  const remoteReset = Number(r.resetAt || 0) || 0;
+
+  if (remoteReset > Number(state.resetAt || 0)) {
+    state.resetAt = remoteReset;
+    state.learnedChars = []; state.learned = {}; state.learnedDays = {};
+    state.quizHistory = {}; state.seen = []; state.purged = {};
+    state.quiz = { answered: {}, round: 0, finished: false }; state.today = null;
+    changed++;
+  }
+  const stale = remoteReset < (Number(state.resetAt || 0) || 0);   // 초기화 이전의 옛 기록
+
+  if (r.purged && typeof r.purged === 'object' && !Array.isArray(r.purged)) {
+    if (!state.purged) state.purged = {};
+    Object.keys(r.purged).forEach((c) => {
+      const ts = Number(r.purged[c] || 0) || 0;
+      if (!state.purged[c] || ts > Number(state.purged[c])) { state.purged[c] = ts || Date.now(); changed++; }
+    });
+  }
+  if (!stale && Number(r.fix || 0) > Number(state.fix || 0)) { state.fix = Number(r.fix || 0); changed++; }
+  const purged = state.purged || {};
+
+  if (stale) return changed;    // 비운 뒤의 옛 기록은 배운 것·퀴즈 기록 모두 버린다
 
   if (Array.isArray(r.learnedChars)) {
     r.learnedChars.forEach((c) => {
+      if (purged[c]) return;                          // 일부러 뺀 옛 글자는 되살리지 않는다
       if (HANJA[c] && !state.learnedChars.includes(c)) { state.learnedChars.push(c); changed++; }
     });
   }
   if (r.learned && typeof r.learned === 'object') {
     Object.keys(r.learned).forEach((w) => {
-      if (BY_WORD[w] && !state.learned[w]) { state.learned[w] = true; changed++; }
+      const x = BY_WORD[w];
+      if (!x || purged[x.g]) return;                  // 뺀 글자의 어휘도 되살리지 않는다
+      if (!state.learned[w]) { state.learned[w] = true; changed++; }
     });
   }
   if (r.learnedDays && typeof r.learnedDays === 'object') {
     Object.keys(r.learnedDays).forEach((d) => {
       const b = r.learnedDays[d]; if (!b || !Array.isArray(b.chars)) return;
+      const bc = b.chars.filter((c) => HANJA[c] && !purged[c]);
+      if (!bc.length) return;
       const a = state.learnedDays[d];
-      const bw = Array.isArray(b.words) ? b.words : [];
-      if (!a) { state.learnedDays[d] = { n: b.n || 0, chars: b.chars.slice(), words: bw.slice(), at: Number(b.at || 0) }; changed++; return; }
-      b.chars.forEach((c) => { if (!a.chars.includes(c)) { a.chars.push(c); changed++; } });
+      const bw = (Array.isArray(b.words) ? b.words : []).filter((w) => BY_WORD[w] && !purged[BY_WORD[w].g]);
+      if (!a) { state.learnedDays[d] = { n: b.n || 0, chars: bc.slice(), words: bw.slice(), at: Number(b.at || 0) }; changed++; return; }
+      bc.forEach((c) => { if (!a.chars.includes(c)) { a.chars.push(c); changed++; } });
       if (bw.length) {
         if (!Array.isArray(a.words)) a.words = [];
         bw.forEach((w) => { if (!a.words.includes(w)) { a.words.push(w); changed++; } });
@@ -2290,8 +2382,10 @@ function onPatternDrawn(code) {
   if (step) step.textContent = '4개 이상 점을 이어 그려 주세요';
   if (msg) msg.textContent = '두 번 그린 패턴이 달라요 · 처음부터 다시 그려 주세요';
 }
-/* 학습 기록 초기화 — 배운 한자·어휘·퀴즈 기록·오늘 진행을 깨끗이. 시트가 있으면 빈 기록도 올린다 */
+/* 학습 기록 초기화 — 배운 한자·어휘·퀴즈 기록·오늘 진행을 깨끗이. 시트가 있으면 빈 기록도 올린다
+   resetAt(비운 시각)을 함께 적어 두어, 시트나 다른 기기의 옛 기록이 되살아나지 않게 한다. */
 function resetProgress() {
+  state.resetAt = Date.now();
   state.learnedChars = [];
   state.learned = {};
   state.learnedDays = {};
@@ -2301,6 +2395,8 @@ function resetProgress() {
   state.quiz = { answered: {}, round: 0, finished: false };
   state.char = null;
   state.offset = 0;
+  state.purged = {};
+  state.fix = FIX_VERSION;      // 이미 정리했으니 다시 계산하지 않는다
   pick = null;
   save();
   if (syncCfg().url) { clearTimeout(pushTimer); syncPush(); }
@@ -2366,7 +2462,7 @@ function renderSettings() {
               '<button class="mini" type="button" id="resetNo">취소</button></div>' +
           '</div>' +
           '<div class="st-line" id="resetMsg"></div>' +
-          '<div class="mnote">새로고침은 저장된 캐시·서비스워커만 지우고 <b>학습 기록은 그대로</b> 둬요. 새 판이 나왔는데 화면이 그대로일 때 눌러 주세요.</div>' +
+          '<div class="mnote">새로고침은 저장된 캐시·서비스워커만 지우고 <b>학습 기록은 그대로</b> 둬요. 새 판이 나왔는데 화면이 그대로일 때 눌러 주세요.<br>초기화는 <b>시트에 남은 옛 기록까지 함께 정리</b>해서, 다시 켜도 예전 기록이 살아나지 않아요.</div>' +
         '</div></fieldset>' +
       '<fieldset class="sec"><span class="lg">☁️ 구글 시트 다기기 동기화</span>' +
         '<div class="panel">' +
