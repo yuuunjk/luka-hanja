@@ -185,6 +185,45 @@ def main():
     check('뺀 한자 — purged 표시 저장', (st.get('purged') or {}).get('氣') == 7000, got=st.get('purged'))
     check('뺀 한자 — 그 날 기록도 빠짐', '2026-12-13' not in (st.get('learnedDays') or {}), got=st.get('learnedDays'))
 
+    # 6f) r7 — 뺀 표시(purged)보다 나중에 다시 배운 기록이 있으면 뺀 표시를 푼다 + 퀴즈 items 보존
+    r7_reset = {"v": 2, "at": 8000, "date": "2026-12-15", "resetAt": 8000, "seen": [],
+                "learnedChars": [], "learned": {}, "learnedDays": {}, "quizHistory": {}, "purged": {}}
+    ctx.eval("var __r7a = %s;" % json.dumps(json.dumps({"action": "push", "key": "1004", "sentAt": 8000,
+                                                              "state": r7_reset}, ensure_ascii=False)))
+    ctx.eval("doPost({postData:{contents:__r7a}}).text")
+    # 옛 기기가 옛 잔재(氣·溫)를 뺀 상태 — 시트에 purged 가 남는다
+    r7_purged = {"v": 2, "at": 8100, "date": "2026-12-15", "resetAt": 8000, "seen": [],
+                 "learnedChars": [], "learned": {}, "learnedDays": {}, "quizHistory": {},
+                 "purged": {"氣": 8100, "溫": 8100}}
+    ctx.eval("var __r7b = %s;" % json.dumps(json.dumps({"action": "push", "key": "1004", "sentAt": 8100,
+                                                          "state": r7_purged}, ensure_ascii=False)))
+    ctx.eval("doPost({postData:{contents:__r7b}}).text")
+    # 아이 탭이 오늘 溫 퀴즈를 끝내고 올린 기록 (at 8200 > purged 8100)
+    r7_items = [{"n": 1, "id": "온도", "w": "온도", "h": "溫度", "s": "과학", "e": "온도계로 재어 보았어요.",
+                 "build": [{"c": "溫", "hun": "따뜻할", "eum": "온"}, {"c": "度", "hun": "법도", "eum": "도"}],
+                 "options": [{"w": "온도", "m": "따뜻한 정도"}, {"w": "수온", "m": "물의 따뜻한 정도"},
+                             {"w": "온실", "m": "식물을 기르는 방"}, {"w": "보온", "m": "따뜻함을 지킴"}],
+                 "answer": 0, "picks": [0]}]
+    r7_new = {"v": 2, "at": 8200, "date": "2026-12-15", "resetAt": 8000, "seen": ["溫"],
+              "learnedChars": ["溫"], "learned": {"온도": True}, "purged": {"氣": 8100, "溫": 8100},
+              "learnedDays": {"2026-12-15": {"n": 3, "chars": ["溫"], "words": ["온도"], "at": 8200}},
+              "quizHistory": {"2026-12-15": {"answered": {"온도": "correct"}, "correct": 1, "wrong": 0,
+                                              "total": 3, "finished": True, "at": 8200, "items": r7_items}}}
+    ctx.eval("var __r7c = %s;" % json.dumps(json.dumps({"action": "push", "key": "1004", "sentAt": 8200,
+                                                          "state": r7_new}, ensure_ascii=False)))
+    o = json.loads(ctx.eval("doPost({postData:{contents:__r7c}}).text"))
+    check('r7 — 다시 배운 한자 1자', o.get('ok') is True and o.get('learned') == 1, got=o)
+    st = json.loads(ctx.eval("doGet({parameter:{action:'pull', key:'1004'}}).text")).get('state') or {}
+    check('r7 — 나중에 배운 溫 은 purged 에서 풀림', '溫' not in (st.get('purged') or {}), got=st.get('purged'))
+    check('r7 — 옛 잔재 氣 는 계속 막힘', '氣' in (st.get('purged') or {}), got=st.get('purged'))
+    check('r7 — learnedChars 에 溫', st.get('learnedChars') == ['溫'], got=st.get('learnedChars'))
+    check('r7 — learnedDays[12-15] 살아 있음',
+          (st.get('learnedDays') or {}).get('2026-12-15', {}).get('chars') == ['溫'], got=st.get('learnedDays'))
+    q = (st.get('quizHistory') or {}).get('2026-12-15') or {}
+    check('r7 — quizHistory.items 보존(3문제 복기)', len(q.get('items') or []) == 1 and
+          (q.get('items') or [{}])[0].get('picks') == [0], got=q.get('items'))
+    check('r7 — 퀴즈 3/3 유지', q.get('finished') is True and q.get('total') == 3, got=q)
+
     # 7) JSONP callback
     res = ctx.eval("doGet({parameter:{action:'ping', key:'1004', callback:'__cb1'}})")
     out = ctx.get('__cb1' in ctx.get('String') and res) if False else res

@@ -1230,6 +1230,8 @@ async function boot() {
   if (state.char && !HANJA[state.char]) state.char = null;
   migrate();
   repairLearned();
+  /* 다른 기기에서 오늘 퀴즈를 끝낸 기록이 있는데 이 기기 기록에서 빠져 있으면 되살린다 */
+  if (repairTodayLearned()) { saveNoStamp(); schedulePush(); }
   bind();
   renderAll();
   autoSyncOnBoot();
@@ -1294,6 +1296,84 @@ function repairLearned() {
   saveNoStamp();
   schedulePush();
   return beforeChars.length - keepChars.length;
+}
+
+/* ── '뺀 글자(purged)' 되돌리기 ──────────────────────────────
+   옛 '하루 3자' 잔재를 뺄 때 찍은 시각(purged[c])보다 **나중에 그 글자를 다시 배운 기록**이 있으면
+   뺀 표시를 푼다. (r5 이후 오늘 퀴즈를 끝내도 溫 이 계속 막혀 '배운 한자 1/66 · 오늘 0/1자'로
+   남던 문제 — 다른 기기에서 푼 기록이 시트를 거쳐 오면 특히 그랬다.) */
+function learnedAtOf(c) {
+  let at = 0;
+  const days = state.learnedDays || {};
+  Object.keys(days).forEach((d) => {
+    const e = days[d];
+    if (e && Array.isArray(e.chars) && e.chars.indexOf(c) >= 0) at = Math.max(at, Number(e.at || 0));
+  });
+  return at;
+}
+function reconcilePurged() {
+  const p = state.purged;
+  if (!p || typeof p !== 'object') return 0;
+  let changed = 0;
+  Object.keys(p).forEach((c) => {
+    const ts = Number(p[c] || 0) || 0;
+    const at = learnedAtOf(c);
+    if (at && at > ts) { delete p[c]; changed++; }
+  });
+  return changed;
+}
+/* 날짜별 기록(learnedDays) 쪽 근거로도 뺀 표시를 푼다 — 다른 기기가 올린 기록에 쓴다 */
+function releasePurgedByDays(daysMap) {
+  const p = state.purged;
+  if (!p || typeof p !== 'object' || !daysMap || typeof daysMap !== 'object') return 0;
+  let changed = 0;
+  Object.keys(daysMap).forEach((d) => {
+    const e = daysMap[d];
+    if (!e || !Array.isArray(e.chars)) return;
+    const at = Number(e.at || 0);
+    e.chars.forEach((c) => { if (c && p[c] && at > Number(p[c] || 0)) { delete p[c]; changed++; } });
+  });
+  return changed;
+}
+
+/* ── 오늘 퀴즈를 끝냈는데 그 한자가 기록에서 빠진 경우 되살리기 ──────────
+   오늘 말뜻 퀴즈 기록(quizHistory[오늘])이 끝난 상태인데 purged 에 막혀 learnedChars·learnedDays·
+   learned 에 그 한자가 없을 때(아이 탭에서 푼 퀴즈를 엄마 탭이 동기화받은 경우) 오늘 묶음의
+   한자 하나와 그날 어휘만 되살린다 — 옛 3자 잔재는 계속 막힌다. */
+function repairTodayLearned() {
+  if (!DATA) return 0;
+  const d = todayStr();
+  const rec = state.quizHistory[d];
+  if (!quizFinished(rec)) return 0;
+  const s = todaySession();
+  if (!s || s.allDone || !s.char) return 0;
+  const c = s.char.c;
+  let changed = 0;
+  if (state.purged && state.purged[c]) { delete state.purged[c]; changed++; }
+  if (!Array.isArray(state.learnedChars)) state.learnedChars = [];
+  if (!state.learnedChars.includes(c)) { state.learnedChars.push(c); changed++; }
+  /* 어휘는 오늘 묶음 + 오늘 푼 문제(items)에서 그 한자로 만든 말만 */
+  const words = s.words.map((w) => w.w);
+  (Array.isArray(rec.items) ? rec.items : []).forEach((it) => {
+    const x = it ? BY_WORD[it.w] : null;
+    if (x && x.g === c && words.indexOf(x.w) < 0) words.push(x.w);
+  });
+  if (!state.learned || typeof state.learned !== 'object') state.learned = {};
+  words.forEach((w) => { if (!state.learned[w]) { state.learned[w] = true; changed++; } });
+  const ld = state.learnedDays[d];
+  const hadChar = !!(ld && Array.isArray(ld.chars) && ld.chars.indexOf(c) >= 0);
+  if (!hadChar) {
+    recordDay([c], s.n || (s.day && s.day.n) || 0, words);
+    changed++;
+  }
+  /* 이 기기에서 퀴즈를 아직 시작하지 않았으면 오늘 퀴즈 상태도 끝난 판으로 맞춘다 */
+  const q = state.quiz;
+  if (q && !q.finished && Number(q.round || 0) === 0 && !Object.keys(q.answered || {}).length) {
+    q.answered = clone(rec.answered) || {};
+    q.finished = true;
+    changed++;
+  }
+  return changed;
 }
 
 function bind() {
@@ -1701,12 +1781,22 @@ function renderQuiz() {
   const s = todaySession();
   if (!s || s.allDone) { renderQuizDone(); return; }
   const order = quizOrder();
-  const answered = state.quiz.answered;
+  const today = todayStr();
+  const rec = state.quizHistory[today] || {};
+  /* 이 기기의 state.quiz 뿐 아니라 **다른 기기에서 푼 오늘 기록**(quizHistory[오늘])도 함께 본다.
+     이 기기에서 아직 시작하지 않아 state.quiz.answered 가 비어 있어도, 이미 끝낸 퀴즈라면
+     점수·진행·복기가 그대로 보여야 한다('0 / 3문제를 맞혔어요'로 보이던 문제). 정답이 이긴다. */
+  const answered = {};
+  const recAns = (rec && typeof rec.answered === 'object' && rec.answered) ? rec.answered : {};
+  const liveAns = (state.quiz && typeof state.quiz.answered === 'object' && state.quiz.answered) ? state.quiz.answered : {};
+  Object.keys(recAns).forEach((k) => { if (recAns[k]) answered[k] = recAns[k]; });
+  Object.keys(liveAns).forEach((k) => { if (liveAns[k] && answered[k] !== 'correct') answered[k] = liveAns[k]; });
+  const finished = !!state.quiz.finished || quizFinished(rec);
   const correct = order.filter((q) => answered[q.id] === 'correct').length;
   const wrong = order.filter((q) => answered[q.id] === 'wrong').length;
   const pos = order.findIndex((q) => !(q.id in answered));
   const pickIdx = pick ? order.findIndex((o) => o.id === pick.qid) : -1;
-  const qIndex = pickIdx >= 0 ? pickIdx : (pos >= 0 ? pos : order.length - 1);
+  const qIndex = finished ? order.length - 1 : (pickIdx >= 0 ? pickIdx : (pos >= 0 ? pos : order.length - 1));
 
   const segsHtml = order.map((q) => {
     const v = answered[q.id];
@@ -1716,7 +1806,7 @@ function renderQuiz() {
 
   document.getElementById('qprog').innerHTML =
     '<span class="lbl">말뜻 퀴즈 · 오늘 ' + order.length + '문제</span>' +
-    '<div class="big"><b>' + (state.quiz.finished ? order.length : qIndex + 1) + '</b><span>/ ' + order.length + '</span></div>' +
+    '<div class="big"><b>' + (finished ? order.length : qIndex + 1) + '</b><span>/ ' + order.length + '</span></div>' +
     '<div class="segs">' + segsHtml + '</div>' +
     '<div class="big-rule"></div>' +
     '<div class="stat"><span>맞은 문제</span><b>' + correct + '</b></div>' +
@@ -1725,11 +1815,10 @@ function renderQuiz() {
   const main = document.getElementById('qmain');
   const mprog = document.getElementById('qmprog');
   if (mprog) mprog.innerHTML =
-    '<b>' + (state.quiz.finished ? order.length + '문제 완료' : (qIndex + 1) + ' / ' + order.length) + '</b>' +
+    '<b>' + (finished ? order.length + '문제 완료' : (qIndex + 1) + ' / ' + order.length) + '</b>' +
     '<span class="segs">' + segsHtml + '</span><span>맞은 ' + correct + '</span>';
 
-  if (state.quiz.finished || quizFinished(state.quizHistory[todayStr()]) || (pos < 0 && pickIdx < 0)) {
-    const rec = state.quizHistory[todayStr()] || {};
+  if (finished || (pos < 0 && pickIdx < 0)) {
     const items = (Array.isArray(rec.items) && rec.items.length) ? rec.items : quizItems(order);
     const missed = order.filter((q) => answered[q.id] === 'wrong').map((q) => q.w.w);
     main.innerHTML =
@@ -2286,6 +2375,11 @@ function mergeRemote(res) {
       if (!state.purged[c] || ts > Number(state.purged[c])) { state.purged[c] = ts || Date.now(); changed++; }
     });
   }
+  /* 이 기기 기록이 뺀 표시보다 나중이면(그 뒤에 다시 배운 글자) 뺀 표시를 먼저 푼다 */
+  changed += reconcilePurged();
+  /* 다른 기기가 올린 그날 기록(at)이 뺀 표시보다 나중이면 = 그 뒤에 다시 배운 것 → 뺀 표시를 푼다
+     (아이 탭에서 오늘 퀴즈를 끝내며 남긴 기록이 시트를 거쳐 오는 경우) */
+  if (!stale) changed += releasePurgedByDays(r.learnedDays);
   if (!stale && Number(r.fix || 0) > Number(state.fix || 0)) { state.fix = Number(r.fix || 0); changed++; }
   const purged = state.purged || {};
 
@@ -2352,6 +2446,21 @@ function mergeRemote(res) {
       state.offset = r.offset; changed++;
     }
   }
+  /* 오늘 퀴즈를 다른 기기에서 끝냈으면 이 기기의 퀴즈 상태도 그 판으로 맞춘다
+     (이 기기에서 '다시 풀기'를 진행 중이거나 이미 답을 고르고 있으면 건드리지 않는다) */
+  const tRec = state.quizHistory[todayStr()];
+  if (quizFinished(tRec)) {
+    const q = state.quiz || {};
+    const liveN = Object.keys(q.answered || {}).length;
+    const retrying = Number(q.round || 0) > 0 && !q.finished;
+    if (!retrying && !liveN && !q.finished) {
+      q.answered = clone(tRec.answered) || {};
+      q.finished = true;
+      changed++;
+    }
+  }
+  /* 오늘 퀴즈를 끝냈다는데 그 한자가 기록에서 빠져 있으면 되살린다 (배운 한자 · 오늘 1자 수리) */
+  changed += repairTodayLearned();
   return changed;
 }
 
