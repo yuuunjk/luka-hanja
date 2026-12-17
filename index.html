@@ -1158,6 +1158,9 @@ function loadState() {
     let savedTab = '';
     try { savedTab = sessionStorage.getItem(TAB_KEY) || ''; } catch (e) {}
     merged.tab = (savedTab === 'quiz' || savedTab === 'vocab' || savedTab === 'cal') ? savedTab : 'home';
+    /* 앱을 끝까지 닫았다 새로 열면 '내일의 한자' 미리보기에서도 늘 오늘로 돌아온다
+       (같은 창에서 새로고침했을 때는 보던 그대로) */
+    if (!savedTab) { merged.offset = 0; merged.char = null; }
     if (!SUBJ.includes(merged.subject)) merged.subject = '전체';
     return merged;
   } catch (e) { return base; }
