@@ -313,11 +313,22 @@ svg{flex:none}
 .rv-badge{margin-left:auto;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;
   padding:2px 8px;border-radius:999px;white-space:nowrap;flex:none;letter-spacing:0}
 .rv-badge svg{display:block}
-.rv-badge.ok{background:#F3EBD8;border:1px solid #DCC38E;color:#6E5723}
+.rv-badge.ok{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.rv-badge.once{background:#E8EFDD;border:1px solid #B7C79E;color:#456032}
+.rv-badge.again{background:#F6EBD3;border:1px solid #D9BE86;color:#6B5220}
 .rv-badge.no{background:var(--seal-soft);border:1px solid #D6A797;color:#8B4536}
 .rv-q{margin-top:5px;font-size:11.5px;color:var(--muted);line-height:1.5;letter-spacing:-.01em}
 .rv-q .hn{color:var(--ink-2)}
 .rv-q .he{margin-left:3px}
+/* 고른 답 순서 — 여러 번 눌러 맞힌 문제에서 ② 기온 → ③ 온도 처럼 */
+.rv-seq{margin-top:5px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.rv-seq .k{font-size:10px;letter-spacing:-.01em;flex:none}
+.rv-seq .chain{display:inline-flex;align-items:baseline;gap:3px;flex-wrap:wrap;min-width:0}
+.rv-seq .n{font-family:var(--serif);font-size:11.5px;color:var(--ink-2);line-height:1.2}
+.rv-seq .w{font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.02em;line-height:1.3}
+.rv-seq .ar{font-size:10px;color:#C2B69C;margin:0 1px;line-height:1.2}
+.rv-seq .n.last,.rv-seq .w.last{color:var(--ink)}
+.rv-seq .chain.no .n.last,.rv-seq .chain.no .w.last{color:#8B4536}
 .rv-rows{margin-top:6px;display:flex;flex-direction:column;gap:4px}
 .rv-row{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 8px;border-radius:6px;
   border:1px solid var(--line-soft);background:var(--paper-2);min-width:0}
@@ -854,6 +865,10 @@ svg{flex:none}
   .rv-word{font-size:13.5px}
   .rv-badge{font-size:9.5px;padding:2px 7px}
   .rv-q{font-size:10.5px}
+  .rv-seq{font-size:10px;gap:5px;margin-top:4px}
+  .rv-seq .k{font-size:9.5px}
+  .rv-seq .n{font-size:10.5px}
+  .rv-seq .w{font-size:10.5px}
   .rv-row{padding:4px 7px 4px 6px;gap:6px}
   .rv-row .lab{font-size:9px;width:48px}
   .rv-row .txt{font-size:11.5px}
@@ -1557,7 +1572,8 @@ function quizItems(order) {
   });
   return out;
 }
-/* 보기를 고를 때마다 그 순간의 보기 4개와 고른 번호를 남긴다(새로고침해도 남게 state 에 둔다) */
+/* 보기를 고를 때마다 그 순간의 보기 4개와 고른 번호를 남긴다(새로고침해도 남게 state 에 둔다).
+   같은 보기를 다시 골라도 한 번씩 남긴다 — '몇 번 만에 맞혔는지'가 누른 횟수 그대로가 되도록. */
 function notePick(q, options, idx) {
   const qb = state.quiz;
   if (!qb) return;
@@ -1565,7 +1581,7 @@ function notePick(q, options, idx) {
   if (!qb.picks || typeof qb.picks !== 'object') qb.picks = {};
   qb.options[q.id] = options.map((o) => ({ w: o.w, m: o.m }));
   if (!Array.isArray(qb.picks[q.id])) qb.picks[q.id] = [];
-  if (qb.picks[q.id].indexOf(idx) < 0) qb.picks[q.id].push(idx);
+  qb.picks[q.id].push(idx);
 }
 
 function renderAll() {
@@ -1946,47 +1962,79 @@ function renderQuiz() {
 }
 
 /* 오늘 푼 문제 복기 — 질문·보기·내가 고른 답·정답을 그대로 다시 보여 준다.
-   맞힌 문제는 고른 답 하나만, 틀린 문제는 고른 답과 정답을 나란히 둔다. */
-function reviewSection(items, rec) {
+   · 한 번에 맞힌 문제(초록) / 여러 번 눌러서 맞힌 문제(황토) / 오답(인주)을 배지로 가른다
+   · 여러 번 누른 문제는 '고른 답 ② 기온 → ③ 온도'처럼 고른 순서를 함께 보여 준다
+   · 맞힌 문제는 마지막으로 고른 답, 틀린 문제는 고른 답과 정답을 나란히 둔다
+   opts.label — 머리글(기본 '오늘 푼 문제'), opts.legacy — 문제를 남기기 전 기록에 쓸 안내 */
+const CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+function circNo(i) { return CIRC[Number(i)] || String(Number(i) + 1); }
+function reviewSection(items, rec, opts) {
+  const o = opts || {};
+  const label = o.label || '오늘 푼 문제';
   const answered = (rec && rec.answered) || {};
   if (!Array.isArray(items) || !items.length) {
     return '<section class="q-review">' +
-      '<div class="rv-head"><span class="lbl">오늘 푼 문제</span></div>' +
-      '<p class="rv-legacy">이 기록은 문제와 고른 답을 남기기 전에 푼 것이라 점수만 볼 수 있어요. ' +
-        '‘다시 풀기’로 한 번 더 풀면 문제와 고른 답이 함께 남아요.</p></section>';
+      '<div class="rv-head"><span class="lbl">' + esc(label) + '</span></div>' +
+      '<p class="rv-legacy">' + (o.legacy || ('이 기록은 문제와 고른 답을 남기기 전에 푼 것이라 점수만 볼 수 있어요. ' +
+        '‘다시 풀기’로 한 번 더 풀면 문제와 고른 답이 함께 남아요.')) + '</p></section>';
   }
   const rows = (it) => {
     const picks = Array.isArray(it.picks) ? it.picks : [];
     const last = picks.length ? picks[picks.length - 1] : -1;
     const opt = (i) => (Array.isArray(it.options) ? it.options[i] : null);
-    const ok = answered[it.id] === 'correct';
+    const marked = answered[it.id];
+    const ok = marked === 'correct' || (marked === undefined && last >= 0 && last === (Number(it.answer) || 0));
     const answer = Number(it.answer) || 0;
     const out = [];
+    /* 끝내지 못한 날의 남은 문제는 정답을 미리 보여 주지 않는다 */
+    if (marked === undefined && picks.length === 0) return '';
     if (!ok && opt(last)) out.push(rvRow('내가 고른 답', last, opt(last), 'no'));
     const show = ok && opt(last) ? last : answer;
     if (opt(show)) out.push(rvRow(ok ? '내가 고른 답' : '정답', show, opt(show), 'ok'));
     return out.join('');
   };
-  return '<section class="q-review" aria-label="오늘 푼 문제">' +
-    '<div class="rv-head"><span class="lbl">오늘 푼 문제</span>' +
+  return '<section class="q-review" aria-label="' + esc(label) + '">' +
+    '<div class="rv-head"><span class="lbl">' + esc(label) + '</span>' +
       '<span class="hint">' + items.length + '문제 · 한자 조합 → 말뜻 고르기</span></div>' +
     items.map((it) => {
-      const picks = Array.isArray(it.picks) ? it.picks : [];
-      const ok = answered[it.id] === 'correct';
+      const picks = (Array.isArray(it.picks) ? it.picks : []).map(Number);
+      const answer = Number(it.answer) || 0;
+      const last = picks.length ? picks[picks.length - 1] : -1;
+      const marked = answered[it.id];                 // 'correct' · 'wrong' · (없음)
+      const tried = marked !== undefined || picks.length > 0;
+      const ok = marked === 'correct' || (marked === undefined && last >= 0 && last === answer);
       const build = (Array.isArray(it.build) ? it.build : []);
       const chars_ = build.map((b, i) =>
         (i ? '<span class="p" aria-hidden="true">+</span>' : '') + '<span class="h">' + esc(b.c) + '</span>').join('');
       const read = build.map((b) => '<span class="hn">' + esc(b.hun) + '</span><span class="he">' + esc(b.eum) + '</span>')
         .join(' + ') + josa(build.length ? build[build.length - 1].eum : '', '이가') + ' 만나 만들어진 말의 뜻은?';
-      const badge = ok ? (picks.length > 1 ? '맞음 · 다시 골라' : '맞음') : '틀림';
+      /* 한 번에 맞힘 / 여러 번 눌러 맞힘 / 오답 */
+      let badge;
+      if (!tried) badge = '<span class="rv-badge ok">안 풀었어요</span>';
+      else if (!ok) badge = '<span class="rv-badge no">' + SVG.x + ' 오답</span>';
+      else if (picks.length >= 2) badge = '<span class="rv-badge again">' + SVG.check + ' ' + picks.length + '번 만에 정답</span>';
+      else if (picks.length === 1) badge = '<span class="rv-badge once">' + SVG.check + ' 한 번에 정답</span>';
+      else badge = '<span class="rv-badge ok">' + SVG.check + ' 맞음</span>';   // 고른 답을 남기기 전 기록
+      /* 고른 답 순서 — 두 번 이상 눌렀을 때만(한 번에 맞힌 문제는 배지로 충분) */
+      const seq = picks.length >= 2
+        ? '<p class="rv-seq"><span class="k">고른 답</span><span class="chain' + (ok ? '' : ' no') + '">' +
+            picks.map((idx, k) => {
+              const op = Array.isArray(it.options) ? it.options[idx] : null;
+              const end = k === picks.length - 1 ? ' last' : '';
+              return (k ? '<span class="ar" aria-hidden="true">→</span>' : '') +
+                '<span class="n' + end + '">' + circNo(idx) + '</span>' +
+                (op ? '<span class="w' + end + '">' + esc(op.w) + '</span>' : '');
+            }).join('') + '</span></p>'
+        : '';
       return '<article class="rv-item">' +
         '<div class="rv-top">' +
           '<span class="rv-n" aria-hidden="true">' + (Number(it.n) || 0) + '</span>' +
           '<span class="rv-chars" aria-hidden="true">' + chars_ + '</span>' +
           '<span class="rv-word">' + esc(it.w) + (it.h ? '<span class="hj">' + esc(it.h) + '</span>' : '') + '</span>' +
-          '<span class="rv-badge ' + (ok ? 'ok' : 'no') + '">' + (ok ? SVG.check : SVG.x) + ' ' + badge + '</span>' +
+          badge +
         '</div>' +
         '<p class="rv-q">' + read + '</p>' +
+        seq +
         '<div class="rv-rows">' + rows(it) + '</div>' +
         (it.e ? '<p class="rv-ex"><i>예문</i>「' + esc(it.e) + '」</p>' : '') +
       '</article>';
@@ -2255,11 +2303,21 @@ function openCalDay(ds) {
         '<p class="dw-e"><i>예문</i>「' + esc(w.e) + '」</p>' +
       '</div>').join('') + '</div>'
     : '<p class="rv-legacy">이 날은 어휘 기록이 없어요.</p>';
+  /* 그날 푼 문제 — 질문·보기·고른 답·정답과 '한 번에 / 여러 번 만에' 구분(r8) */
+  const qItems = (q && Array.isArray(q.items)) ? q.items : [];
+  const qAns = (q && q.answered && typeof q.answered === 'object') ? q.answered : null;
+  const quizSeen = !!(q && (quizFinished(q) || qItems.length || (qAns && Object.keys(qAns).length)));
+  const reviewHtml = quizSeen
+    ? reviewSection(qItems, q, {
+        label: '그날 푼 문제',
+        legacy: '이 날은 문제와 고른 답을 남기기 전에 푼 기록이라 점수만 볼 수 있어요.'
+      })
+    : '';
 
-  openModal(head + '<div class="daybody">' + charBox + res + wordHtml + '</div>' +
+  openModal(head + '<div class="daybody">' + charBox + res + reviewHtml + wordHtml + '</div>' +
     '<div class="mfoot"><span class="note">' + esc(Number(p[0]) + '년 ' + mo + '월 ' + dd + '일') + '</span><span class="sp"></span>' +
     '<button class="mini" type="button" data-act="day-close">닫기</button></div>',
-    { cls: 'wide', label: '그날 배운 한자와 어휘' });
+    { cls: 'wide', label: '그날 배운 한자·어휘와 푼 문제' });
   document.querySelectorAll('#mcard [data-act="day-close"]').forEach((b) => b.addEventListener('click', closeModal));
 }
 

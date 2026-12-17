@@ -1,11 +1,8 @@
-/* 하늘천 따지 — 오프라인 캐시 (v1.2.0 · r7) */
-/* r7: 다기기 동기화 수리 — 다른 기기에서 끝낸 오늘 퀴즈가 이 기기에서 '배운 한자 1/66 · 오늘 0/1자'와
-   말뜻 퀴즈 '0 / 3문제를 맞혔어요'로 보이던 것을 바로잡는다.
-   · 뺀 표시(purged)보다 나중에 그 한자를 다시 배운 기록이 있으면 뺀 표시를 푼다
-   · 오늘 퀴즈 기록(quizHistory[오늘])이 끝났는데 그 한자가 learnedChars·learnedDays·learned 에 없으면 되살린다
-   · 말뜻 퀴즈 화면이 이 기기 state.quiz 뿐 아니라 오늘 퀴즈 기록(다른 기기에서 푼 것)도 함께 읽어 점수·복기를 보여 준다
-   · 시트(Apps Script)도 같은 규칙으로 purged 를 풀고 quizHistory[d].items(푼 문제·고른 답)를 버리지 않는다 */
-const CACHE = 'hanja-maltteut-v1.2.0-r7';
+/* 하늘천 따지 — 오프라인 캐시 (v1.2.0 · r8) */
+/* r8: 학습 달력 지난 날 문제복기 — 지나간 날짜 팝업에도 그날 푼 문제와 고른 답(quizHistory[d].items)이
+   함께 뜨고, '한 번에 정답'·'N번 만에 정답'(고른 답 ② 기온 → ③ 온도)·오답을 배지로 가른다.
+   오늘 푼 문제 복기(reviewSection)도 같은 규칙을 쓴다. 화면 버전은 v1.2.0 그대로. */
+const CACHE = 'hanja-maltteut-v1.2.0-r8';
 const ASSETS = [
   './',
   './index.html',
