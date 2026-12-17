@@ -1085,6 +1085,10 @@ svg{flex:none}
 const APP_VERSION = '1.2.0';
 const LS_KEY = 'hanja-maltteut-v1';
 const CFG_KEY = 'hanja-maltteut-sync';
+/* 2026-12-18 — 보던 탭은 이 창(sessionStorage)에만 둔다 (사용자: "모든 앱은 종료했다가 새로 열면
+   가장 기본적인 홈화면을 열도록 해"). 같은 창에서 새로고침하면 보던 탭 그대로, 앱을 끝까지 닫았다
+   새로 열면 늘 '오늘의 한자'부터. 학습 기록(LS_KEY)은 그대로 localStorage 다. */
+const TAB_KEY = 'hanja-maltteut-tab';
 const EPOCH = Date.UTC(2026, 11, 13); // 2026-12-13 = 1일차
 const SUBJ = ['전체', '국어', '사회', '과학', '수학'];
 const EMERGENCY_PIN = '1004';
@@ -1150,6 +1154,10 @@ function loadState() {
       merged.quiz = freshQuiz(0);
     }
     if (merged.today && (typeof merged.today !== 'object' || !Array.isArray(merged.today.words))) merged.today = null;
+    /* 보던 탭 되살리기 — 같은 창에서 새로고침했을 때만. 없으면 늘 오늘의 한자 */
+    let savedTab = '';
+    try { savedTab = sessionStorage.getItem(TAB_KEY) || ''; } catch (e) {}
+    merged.tab = (savedTab === 'quiz' || savedTab === 'vocab' || savedTab === 'cal') ? savedTab : 'home';
     if (!SUBJ.includes(merged.subject)) merged.subject = '전체';
     return merged;
   } catch (e) { return base; }
@@ -1436,7 +1444,9 @@ function registerSW() {
 
 /* ---------------- 공통 ---------------- */
 function setTab(tab) {
-  state.tab = tab; save(); renderAll();
+  state.tab = tab;
+  try { sessionStorage.setItem(TAB_KEY, tab); } catch (e) {}
+  save(); renderAll();
 }
 function subjMatch(w) { return state.subject === '전체' || w.s === state.subject; }
 function dayOf(w) { return DATA.days[w.day - 1] || DATA.days[0]; }
