@@ -394,6 +394,53 @@ def run_live(browser):
     ctx.close()
 
 
+def run_synced_case(browser, base, tag='오늘·다른기기'):
+    """다른 기기에서 끝낸 오늘 퀴즈 — 이 기기 state.quiz 가 비어 있어도 복기가 배지와 함께 보인다."""
+    ctx, pg, errs = open_app(browser, base, 412, 915, empty_state())
+    today = pg.evaluate("""() => ({
+      char: (document.getElementById('focusGlyph') || {}).textContent || '',
+      words: [...document.querySelectorAll('#vocabGrid .vword .w')].map((e) => e.textContent.trim())
+    })""")
+    ctx.close()
+    words = today.get('words') or []
+    check('%s 오늘의 어휘 3개 확인' % tag, len(words) == 3, got=today)
+    if len(words) != 3:
+        return
+    st = empty_state()
+    st['learnedChars'] = [today['char']]
+    st['learnedDays'] = {TODAY: {'n': 0, 'chars': [today['char']], 'words': words, 'at': 1766000000000}}
+    st['quizHistory'] = {TODAY: {
+        'answered': {words[0]: 'correct', words[1]: 'correct', words[2]: 'wrong'},
+        'correct': 2, 'wrong': 1, 'total': 3, 'finished': True, 'at': 1766000000000,
+        'items': [mk_item(1, words[0], 1, [1]), mk_item(2, words[1], 1, [0, 2, 1]), mk_item(3, words[2], 1, [3, 0])],
+    }}
+    ctx, pg, errs = open_app(browser, base, 412, 915, st)
+    pg.click('.tab[data-tab="quiz"]')
+    pg.wait_for_timeout(320)
+    badges = pg.evaluate("""() => [...document.querySelectorAll('#qmain .rv-item')].map((it) => ({
+      badge: (it.querySelector('.rv-badge') || {}).textContent.trim(),
+      seq: it.querySelector('.rv-seq') ? it.querySelector('.rv-seq').textContent.replace(/\\s+/g,' ').trim() : ''
+    }))""")
+    score = pg.inner_text('#qmain .q-result .score')
+    check('%s 다른 기기 기록으로 2/3 표시' % tag, '2' in score and '3문제' in score, got=score)
+    check('%s 다른 기기 기록도 복기 3문제' % tag, len(badges) == 3, got=badges)
+    check('%s 다른 기기 기록 — 한 번에 / 3번 만에 / 오답' % tag,
+          any('한 번에 정답' in b['badge'] for b in badges)
+          and any('3번 만에 정답' in b['badge'] and '→' in b['seq'] for b in badges)
+          and any('오답' in b['badge'] for b in badges), got=badges)
+    pg.click('.tab[data-tab="cal"]')
+    pg.wait_for_timeout(260)
+    pg.click('.cday[data-ds="%s"]' % TODAY)
+    pg.wait_for_timeout(320)
+    rev = ((modal_info(pg) or {}).get('review'))
+    check('%s 달력 팝업도 같은 복기' % tag, len(item_by_badge(rev, 'again')) == 1
+          and len(item_by_badge(rev, 'once')) == 1 and len(item_by_badge(rev, 'no')) == 1,
+          got=[i['badge'] for i in (rev or {}).get('items', [])])
+    shot(pg, 'hanja_r8_%s.png' % tag)
+    check('%s 콘솔 오류 0' % tag, not errs, errs=errs[:3])
+    ctx.close()
+
+
 def equal_ignore_space(a, b):
     return (a or '').strip() == (b or '').strip()
 
@@ -413,6 +460,7 @@ def main():
                     run_popup_case(browser, base, 800, 1280, '800')
                     run_popup_case(browser, base, 412, 915, '412')
                     run_click_case(browser, base)
+                    run_synced_case(browser, base)
                     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
                     check('sw.js 캐시 판 r8', CACHE_NAME in sw and 'hanja-maltteut-v1.2.0-r7' not in sw)
                     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
