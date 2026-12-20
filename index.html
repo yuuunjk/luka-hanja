@@ -2758,9 +2758,8 @@ function renderLock(mode) {
       '<button class="mclose" type="button" id="mX" aria-label="닫기">✕</button></div>' +
     '<div class="lock">' + tabs +
       '<span class="lk-t">' + (m === 'pattern' ? '패턴을 그려 주세요' : '비밀번호를 눌러 주세요') + '</span>' +
-      '<span class="lk-s">' + (m === 'pattern' ? '잊었으면 🔢 비밀번호 · 비상 번호 1004' : '등록한 비밀번호 · 동기화 암호 · 비상 번호') + '</span>' +
+      '<span class="lk-s">' + (m === 'pattern' ? '잊었으면 🔢 비밀번호' : '등록한 비밀번호 · 동기화 암호') + '</span>' +
       (m === 'pattern' ? patBody : pinBody) +
-      '<span class="lk-hint">잊어버려도 비상 번호 <b>1004</b> 는 늘 열립니다.</span>' +
     '</div>'
   );
   document.getElementById('mX').addEventListener('click', closeModal);
@@ -2929,7 +2928,7 @@ function renderSettings() {
               '<button class="mini" type="button" id="pinCancel">취소</button></div>' +
             '<div class="mnote" id="pinMsg"></div>' +
           '</div>' +
-          '<div class="mnote">설정을 열 때 이 잠금을 먼저 물어요. 비상 번호 <b>1004</b> 는 잊어도 늘 열립니다.' +
+          '<div class="mnote">설정을 열 때 이 잠금을 먼저 물어요.' +
             (cfg.key ? ' 시트 동기화 암호도 잠금 비밀번호로 함께 써요.' : '') + '</div>' +
         '</div></fieldset>' +
       '<fieldset class="sec"><span class="lg">🧹 학습 기록 · 새로고침</span>' +
@@ -2952,7 +2951,7 @@ function renderSettings() {
           '<label class="fld"><span>Apps Script 웹 앱 URL</span>' +
             '<input id="sheetUrlIn" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(cfg.url) + '" autocomplete="off" spellcheck="false"></label>' +
           '<label class="fld"><span>동기화 암호 (스크립트에 적은 암호 · 설정 잠금도 이 번호)</span>' +
-            '<input id="sheetKeyIn" type="password" placeholder="예: 1004" value="' + esc(cfg.key) + '" autocomplete="off"></label>' +
+            '<input id="sheetKeyIn" type="password" placeholder="비밀번호 입력" value="' + esc(cfg.key) + '" autocomplete="off"></label>' +
           '<div class="links">' +
             '<button class="mini" type="button" id="sheetSave">연결 저장</button>' +
             '<button class="mini" type="button" id="sheetTest">연결 확인</button>' +
