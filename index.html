@@ -938,6 +938,147 @@ svg{flex:none}
   .learned{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ════════ 잠금 화면 — 화선지 먹빛 서예 모던 2단 스튜디오 (r12 · 승인 시안 work/lock-mocks-2/hanja.html) ════════ */
+#lkScene{
+  --paper:#F1EADB; --paper-2:#F6F0E3; --card:#FBF6EA; --wash:#EDE3CF;
+  --line:#DED1B8; --line-soft:#E8DDC8;
+  --ink:#1C1B18; --ink-2:#57503F; --muted:#8B8170; --ink-4:#B9AD94;
+  --seal:#B83B2A; --seal-deep:#96301F; --seal-soft:#F1DED7; --seal-line:#E3BFB5;
+  --gold:#B08A4A;
+  --serif:'HanSerif','Noto Serif KR',serif;
+  --brush:'BrushHanja','HanjaSerif','HanSerif',serif;
+  --ui:'BusanDandiGothic',sans-serif;
+  --key-ink:#1F1C18;
+}#lkScene{
+  font-family:var(--ui); font-weight:500; color:var(--ink); font-size:15px; line-height:1.3;
+  letter-spacing:-0.012em; -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
+  background:var(--paper);
+}#lkScene button{font-family:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0; letter-spacing:inherit; -webkit-tap-highlight-color:transparent;}#lkScene h1, #lkScene h2, #lkScene p{margin:0;}#lkScene [hidden]{display:none !important;}#lkScene svg{display:block;}#lkScene{
+  position:fixed; inset:0; overflow:hidden;
+  display:grid; grid-template-columns:minmax(0,1fr) 452px; gap:36px; align-items:center;
+  padding:0 56px 0 64px;
+  background:
+    radial-gradient(820px 600px at 0% 0%, rgba(184,59,42,.075) 0%, rgba(184,59,42,0) 58%),
+    radial-gradient(760px 560px at 100% 100%, rgba(60,50,32,.11) 0%, rgba(60,50,32,0) 62%),
+    radial-gradient(620px 500px at 100% 0%, rgba(252,247,236,.9) 0%, rgba(252,247,236,0) 62%),
+    linear-gradient(150deg,#F7F2E6 0%, #F2EBDC 50%, #ECE4D1 100%);
+  z-index:1;
+}#lkScene::before{
+  content:''; position:absolute; inset:0; pointer-events:none; opacity:.55; z-index:0;
+  background-image:
+    radial-gradient(rgba(120,100,66,.13) 1px, transparent 1.2px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='220' height='220' filter='url(%23n)' opacity='0.16'/></svg>");
+  background-size:22px 22px, 220px 220px;
+  mask-image:linear-gradient(120deg, rgba(0,0,0,.7), rgba(0,0,0,.18) 55%, rgba(0,0,0,.55));
+  -webkit-mask-image:linear-gradient(120deg, rgba(0,0,0,.7), rgba(0,0,0,.18) 55%, rgba(0,0,0,.55));
+}#lkScene .hlk-welcome{
+  position:relative; z-index:2; justify-self:center; width:100%; max-width:700px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}#lkScene .hlk-brand{display:flex; align-items:center; gap:14px;}#lkScene .hlk-logo{
+  width:58px; height:58px; border-radius:15px; flex:none;
+  background:linear-gradient(160deg,#C6493A 0%, #B83B2A 55%, #9E2F20 100%);
+  border:2px solid #D9705F;
+  box-shadow:0 4px 0 #7F2518, 0 10px 18px rgba(120,40,25,.28), inset 0 1px 0 rgba(255,235,220,.35);
+  display:flex; align-items:center; justify-content:center;
+}#lkScene .hlk-logo span{font-family:var(--brush); font-size:31px; line-height:1.38; color:#FBF3E4; transform:translateY(-1px);}#lkScene .hlk-brand h1{
+  font-family:var(--serif); font-weight:700; font-size:39px; line-height:1.05;
+  color:var(--ink); letter-spacing:-.6px; display:flex; align-items:center; gap:10px; white-space:nowrap;
+}#lkScene .hlk-brand h1 i{width:9px; height:9px; border-radius:50%; display:inline-block; flex:none;}#lkScene .hlk-brand h1 i.hlk-d1{background:var(--seal);}#lkScene .hlk-brand h1 i.hlk-d2{background:var(--ink);}#lkScene .hlk-brand h1 i.hlk-d3{background:#C9A76A;}#lkScene .hlk-brand-sub{margin-top:5px; font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.06em;}#lkScene .hlk-art{width:632px; max-width:100%; height:auto; margin-top:4px;}#lkScene .hlk-copy{display:flex; flex-direction:column; align-items:center; max-width:640px; margin-top:2px;}#lkScene .hlk-eyebrow{
+  display:inline-flex; align-items:center; gap:6px; height:31px; padding:0 15px 0 11px; border-radius:999px;
+  background:var(--seal-soft); color:var(--seal-deep); font-size:13.5px; font-weight:700; letter-spacing:.02em;
+  box-shadow:inset 0 0 0 1.5px var(--seal-line);
+}#lkScene .hlk-eyebrow svg{width:14px; height:14px;}#lkScene .hlk-copy h2{
+  font-family:var(--serif); font-weight:700; font-size:33px; line-height:1.34;
+  color:var(--ink); margin-top:8px; letter-spacing:-.5px;
+}#lkScene .hlk-copy p{margin-top:8px; font-size:15.5px; font-weight:500; color:var(--ink-2); line-height:1.62; letter-spacing:-.01em;}#lkScene .hlk-studio{position:relative; z-index:2; justify-self:end; width:452px;}#lkScene .hlk-frame{
+  position:relative; padding:15px; border-radius:46px;
+  background:
+    repeating-linear-gradient(90deg, rgba(214,180,122,.26) 0 2px, rgba(0,0,0,0) 2px 16px),
+    linear-gradient(155deg,#4A3E30 0%, #2C241C 46%, #1A1611 100%);
+  box-shadow:0 34px 56px -26px rgba(38,26,12,.62), 0 12px 22px -12px rgba(38,26,12,.34),
+             inset 0 2px 0 rgba(255,236,196,.26), inset 0 -3px 0 rgba(0,0,0,.5);
+}#lkScene .hlk-frame::before{
+  content:''; position:absolute; inset:4.5px; border-radius:41px; pointer-events:none;
+  border:1.5px solid rgba(218,182,120,.36);
+}#lkScene .hlk-panel{
+  position:relative; border-radius:33px; padding:22px 32px 16px; text-align:center;
+  background:linear-gradient(180deg,#FDF9F0 0%, #F8F2E4 100%);
+  border:2px solid #F7F0E0;
+  box-shadow:inset 0 0 0 2px rgba(214,199,170,.55), 0 2px 0 rgba(255,255,255,.7);
+}#lkScene .hlk-emblem{
+  width:56px; height:56px; margin:0 auto; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 35% 28%, #FCF2EC, #F3DFD7 70%, #EBCFC4);
+  box-shadow:inset 0 0 0 2.5px #E6C6BA, 0 4px 0 #D9B3A6, 0 8px 14px rgba(150,60,40,.18);
+}#lkScene .hlk-emblem svg{width:25px; height:25px;}#lkScene .hlk-panel h2{font-family:var(--serif); font-weight:700; font-size:27px; line-height:1.34; color:var(--ink); margin-top:9px; letter-spacing:-.4px;}#lkScene .hlk-panel-sub{margin-top:4px; font-size:13.5px; font-weight:500; color:var(--muted);}#lkScene .hlk-tabs{
+  display:inline-flex; margin-top:14px; padding:4px; gap:3px; border-radius:999px;
+  background:#EFE7D5; box-shadow:inset 0 0 0 1.5px #E2D6BC, inset 0 2px 4px rgba(80,60,30,.08);
+}#lkScene .hlk-tab{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  width:122px; height:40px; border-radius:999px; white-space:nowrap;
+  font-size:15px; font-weight:700; color:var(--muted); letter-spacing:-.01em;
+}#lkScene .hlk-tab svg{width:17px; height:17px; flex:none;}#lkScene .hlk-tab.on{
+  background:linear-gradient(180deg,#34302A 0%, #1C1A16 100%); color:#F8F2E4;
+  box-shadow:0 3px 0 #0D0C0A, 0 6px 12px rgba(20,16,10,.28);
+}#lkScene .hlk-tab:focus-visible, #lkScene .hlk-key:focus-visible{outline:none;}#lkScene .hlk-tab:focus-visible{box-shadow:0 0 0 3px rgba(184,59,42,.28);}#lkScene .hlk-dots{display:flex; justify-content:center; align-items:center; gap:18px; height:24px; margin-top:13px;}#lkScene .hlk-dots span{
+  width:19px; height:19px; border-radius:50%; background:#FBF6EA;
+  box-shadow:inset 0 0 0 2.5px #DCD0B7, 0 2px 0 #fff;
+}#lkScene .hlk-dots span.on{
+  width:21px; height:21px;
+  background:radial-gradient(circle at 34% 28%, #4C463B 0%, #201D18 52%, #0B0A09 100%);
+  box-shadow:inset 0 -2px 0 rgba(255,255,255,.08), 0 3px 8px rgba(20,16,10,.32);
+}#lkScene .hlk-pad{
+  display:grid; grid-template-columns:repeat(3, 114px); gap:10px 9px; justify-content:center;
+  margin:13px auto 0; width:360px;
+}#lkScene .hlk-key{
+  position:relative; height:64px; border-radius:20px;
+  background:linear-gradient(180deg,#FFFDF8 0%, #FBF6EA 72%, #F5EEDE 100%);
+  color:var(--key-ink); font-family:var(--serif); font-weight:700; font-size:27px; line-height:1;
+  box-shadow:0 4px 0 #E0D4BA, 0 9px 16px -6px rgba(80,60,30,.24), inset 0 1px 0 #fff;
+  -webkit-tap-highlight-color:transparent;
+}#lkScene .hlk-key:active{transform:translateY(2px); box-shadow:0 2px 0 #E0D4BA, inset 0 1px 0 #fff;}#lkScene .hlk-key:focus{outline:none;}#lkScene .hlk-key.hlk-key-soft{
+  font-family:var(--ui); font-size:14.5px; font-weight:700; letter-spacing:-.02em; color:#6B614C;
+  background:linear-gradient(180deg,#F2EBDB 0%, #E9DFC9 100%);
+  box-shadow:0 4px 0 #D5C8AD, 0 9px 16px -6px rgba(80,60,30,.16);
+}#lkScene .hlk-key.hlk-key-soft:active{box-shadow:0 2px 0 #D5C8AD;}#lkScene .hlk-key.hlk-key-del{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  font-family:var(--ui); font-size:14.5px; font-weight:700; letter-spacing:-.02em; color:#B83B2A;
+  background:linear-gradient(180deg,#FAEDE8 0%, #F3DDD5 100%);
+  box-shadow:0 4px 0 #E3C3B7, 0 9px 16px -6px rgba(160,70,45,.18);
+}#lkScene .hlk-key.hlk-key-del svg{width:19px; height:19px; flex:none;}#lkScene .hlk-key.hlk-key-del:active{box-shadow:0 2px 0 #E3C3B7;}#lkScene .hlk-patbox{
+  position:relative; width:292px; height:292px; margin:13px auto 0; border-radius:32px;
+  background:radial-gradient(circle at 50% 42%, #FFFDF8 0%, #FAF5E9 70%, #F4EDDC 100%);
+  box-shadow:inset 0 0 0 2px #DDD1B7, 0 6px 16px -8px rgba(80,60,30,.22);
+  touch-action:none; cursor:pointer;
+}#lkScene .hlk-patbox svg.hlk-patsvg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}#lkScene .hlk-patgrid{position:relative; z-index:2; width:100%; height:100%; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);}#lkScene .hlk-patdot{display:flex; align-items:center; justify-content:center;}#lkScene .hlk-patdot i{width:26px; height:26px; border-radius:50%; background:#FDFAF2; box-shadow:inset 0 0 0 3px #DACDB2, 0 3px 6px rgba(80,60,30,.16); pointer-events:none;}#lkScene .hlk-patdot.on i{width:34px; height:34px; background:radial-gradient(circle at 35% 30%, #4C463B, #201D18 60%, #0B0A09); box-shadow:inset 0 -2px 0 rgba(255,255,255,.08), 0 4px 10px rgba(20,16,10,.32);}#lkScene .hlk-patint{margin-top:10px; font-size:13px; font-weight:500; color:var(--muted);}#lkScene .hlk-err{min-height:20px; margin-top:4px; font-size:13.5px; font-weight:700; color:var(--seal);}#lkScene .hlk-foot{
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:18px;
+  font-size:12.5px; font-weight:500; color:var(--muted); letter-spacing:-.01em;
+}#lkScene .hlk-foot svg{width:13px; height:13px;}@media (max-width:900px){#lkScene{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 18px 20px;}#lkScene .hlk-welcome{max-width:560px;}#lkScene .hlk-brand{gap:11px;}#lkScene .hlk-logo{width:48px; height:48px; border-radius:13px;}#lkScene .hlk-logo span{font-size:26px;}#lkScene .hlk-brand h1{font-size:31px;}#lkScene .hlk-art{width:360px; margin-top:2px;}#lkScene .hlk-eyebrow{height:27px; font-size:12.5px;}#lkScene .hlk-copy h2{font-size:25px; margin-top:6px;}#lkScene .hlk-copy p{font-size:13.5px; margin-top:4px;}#lkScene .hlk-studio{width:100%; max-width:460px;}#lkScene .hlk-frame{padding:9px; border-radius:38px;}#lkScene .hlk-frame::before{inset:3px; border-radius:34px;}#lkScene .hlk-panel{padding:16px 18px 11px; border-radius:30px;}#lkScene .hlk-emblem{width:46px; height:46px;}#lkScene .hlk-emblem svg{width:21px; height:21px;}#lkScene .hlk-panel h2{font-size:24px; margin-top:6px;}#lkScene .hlk-panel-sub{font-size:12.5px;}#lkScene .hlk-tabs{margin-top:10px; padding:3px;}#lkScene .hlk-tab{width:112px; height:36px; font-size:14px;}#lkScene .hlk-dots{height:22px; margin-top:10px; gap:16px;}#lkScene .hlk-dots span{width:18px; height:18px;}#lkScene .hlk-dots span.on{width:20px; height:20px;}#lkScene .hlk-pad{grid-template-columns:repeat(3, 1fr); width:100%; max-width:350px; gap:8px; margin-top:10px;}#lkScene .hlk-key{height:56px; font-size:24px; border-radius:18px;}#lkScene .hlk-key.hlk-key-soft, #lkScene .hlk-key.hlk-key-del{font-size:13.5px;}#lkScene .hlk-patbox{width:252px; height:252px; border-radius:28px;}#lkScene .hlk-patint{margin-top:8px;}#lkScene .hlk-err{margin-top:3px;}
+
+}@media (max-height:720px) and (min-width:901px){#lkScene{padding:0 40px 0 44px; gap:24px; grid-template-columns:minmax(0,1fr) 430px;}#lkScene .hlk-brand h1{font-size:34px;}#lkScene .hlk-logo{width:50px; height:50px; border-radius:13px;}#lkScene .hlk-logo span{font-size:27px;}#lkScene .hlk-brand-sub{font-size:12px; margin-top:2px;}#lkScene .hlk-art{width:520px; margin-top:0;}#lkScene .hlk-copy h2{font-size:28px; margin-top:6px;}#lkScene .hlk-copy p{font-size:14px; margin-top:4px; line-height:1.55;}#lkScene .hlk-frame{padding:12px; border-radius:40px;}#lkScene .hlk-frame::before{inset:4px; border-radius:36px;}#lkScene .hlk-panel{padding:16px 26px 12px; border-radius:30px;}#lkScene .hlk-emblem{width:48px; height:48px;}#lkScene .hlk-emblem svg{width:22px; height:22px;}#lkScene .hlk-panel h2{font-size:25px; margin-top:7px;}#lkScene .hlk-tabs{margin-top:10px;}#lkScene .hlk-tab{width:118px; height:36px;}#lkScene .hlk-dots{margin-top:10px; height:22px;}#lkScene .hlk-pad{grid-template-columns:repeat(3, 106px); gap:8px 8px; margin-top:10px; width:334px;}#lkScene .hlk-key{height:54px; font-size:25px; border-radius:18px;}#lkScene .hlk-patbox{width:264px; height:264px;}#lkScene .hlk-err{margin-top:3px;}
+
+}@media (max-width:600px){#lkScene{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:14px 14px 16px;}#lkScene .hlk-welcome{max-width:420px;}#lkScene .hlk-brand{gap:9px;}#lkScene .hlk-logo{width:42px; height:42px; border-radius:12px;}#lkScene .hlk-logo span{font-size:23px;}#lkScene .hlk-brand h1{font-size:27px; gap:7px;}#lkScene .hlk-brand h1 i{width:7px; height:7px;}#lkScene .hlk-brand-sub{font-size:11.5px; margin-top:3px;}#lkScene .hlk-art{width:300px; margin-top:2px;}#lkScene .hlk-copy{margin-top:0;}#lkScene .hlk-eyebrow{height:26px; font-size:12px; padding:0 11px 0 8px;}#lkScene .hlk-copy h2{font-size:22px; margin-top:5px;}#lkScene .hlk-copy p{font-size:12.5px; line-height:1.5; margin-top:3px;}#lkScene .hlk-studio{width:100%; max-width:420px;}#lkScene .hlk-frame{padding:7px; border-radius:36px;}#lkScene .hlk-frame::before{inset:2.5px; border-radius:32px;}#lkScene .hlk-panel{padding:14px 14px 10px; border-radius:30px;}#lkScene .hlk-emblem{width:44px; height:44px;}#lkScene .hlk-emblem svg{width:20px; height:20px;}#lkScene .hlk-panel h2{font-size:22px; margin-top:5px;}#lkScene .hlk-panel-sub{font-size:12px;}#lkScene .hlk-tabs{margin-top:9px; padding:3px;}#lkScene .hlk-tab{width:108px; height:34px; font-size:13.5px;}#lkScene .hlk-dots{height:22px; margin-top:10px; gap:15px;}#lkScene .hlk-dots span{width:17px; height:17px;}#lkScene .hlk-dots span.on{width:19px; height:19px;}#lkScene .hlk-pad{grid-template-columns:repeat(3, 1fr); width:100%; max-width:330px; gap:8px 7px; margin-top:10px;}#lkScene .hlk-key{height:52px; font-size:23px; border-radius:17px;}#lkScene .hlk-key.hlk-key-soft, #lkScene .hlk-key.hlk-key-del{font-size:13px;}#lkScene .hlk-key.hlk-key-del svg{width:16px; height:16px;}#lkScene .hlk-patbox{width:240px; height:240px; border-radius:26px;}#lkScene .hlk-patint{margin-top:7px;}#lkScene .hlk-err{margin-top:2px; min-height:18px;}
+
+}
+/* ── 잠금 화면 (r12) : 승인 시안 2단 스튜디오를 설정 잠금 게이트로 옮김 ── */
+#lkScene{z-index:84;}
+#lkScene .hlk-x{position:absolute; top:16px; right:18px; z-index:5; width:42px; height:42px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-family:var(--ui); font-size:17px; font-weight:700; line-height:1;
+  color:var(--muted); background:rgba(251,246,234,.88);
+  box-shadow:inset 0 0 0 1.5px var(--line), 0 3px 8px rgba(70,58,36,.12); touch-action:manipulation;}
+#lkScene .hlk-x:hover{color:var(--ink);}
+#lkScene .hlk-x:focus-visible{outline:none; box-shadow:0 0 0 3px rgba(184,59,42,.28);}
+#lkScene .hlk-key:hover,#lkScene .hlk-key:focus,#lkScene .hlk-key:focus-visible{
+  outline:none; color:var(--key-ink); background:linear-gradient(180deg,#FFFDF8 0%, #FBF6EA 72%, #F5EEDE 100%);}
+#lkScene .hlk-key.hlk-key-soft:hover,#lkScene .hlk-key.hlk-key-soft:focus,#lkScene .hlk-key.hlk-key-soft:focus-visible{
+  color:#6B614C; background:linear-gradient(180deg,#F2EBDB 0%, #E9DFC9 100%);}
+#lkScene .hlk-key.hlk-key-del:hover,#lkScene .hlk-key.hlk-key-del:focus,#lkScene .hlk-key.hlk-key-del:focus-visible{
+  color:#B83B2A; background:linear-gradient(180deg,#FAEDE8 0%, #F3DDD5 100%);}
+#lkScene .hlk-key:active{transform:translateY(2px); box-shadow:0 2px 0 #E0D4BA, inset 0 1px 0 #fff;}
+#lkScene .hlk-key.hlk-key-soft:active{box-shadow:0 2px 0 #D5C8AD;}
+#lkScene .hlk-key.hlk-key-del:active{box-shadow:0 2px 0 #E3C3B7;}
+@media (max-width:600px){ #lkScene .hlk-x{top:10px; right:10px; width:38px; height:38px; font-size:15px;} }
 </style>
 </head>
 <body>
@@ -1065,6 +1206,237 @@ svg{flex:none}
           <span><i class="part"></i>배운 날</span>
         </div>
         <span class="cal-note" id="calnote"></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 🔐 설정 잠금 화면 (r12 · 승인 시안 2단 스튜디오) -->
+<div class="hlk-scene" id="lkScene" role="dialog" aria-modal="true" aria-labelledby="lkTitle" hidden>
+  <button type="button" class="hlk-x" id="lkClose" aria-label="닫기">✕</button>
+
+  <!-- 왼쪽: 웰컴 패널 -->
+  <section class="hlk-welcome" aria-label="하늘천 따지">
+    <div class="hlk-brand">
+      <div class="hlk-logo" aria-hidden="true"><span>漢</span></div>
+      <h1>하늘천 따지 <i class="hlk-d1"></i><i class="hlk-d2"></i><i class="hlk-d3"></i></h1>
+    </div>
+    <div class="hlk-brand-sub">초3 교과서 어휘로 익히는 한자 · 하루 1자</div>
+
+    <!-- 화선지 책상 위 서예 도구 일러스트 -->
+    <svg class="hlk-art" viewBox="0 0 640 440" aria-hidden="true">
+      <defs>
+        <linearGradient id="hlk-hPaper" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FDF9EF"/><stop offset="1" stop-color="#F0E6D0"/>
+        </linearGradient>
+        <linearGradient id="hlk-hRoller" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7A5B3C"/><stop offset=".5" stop-color="#553D27"/><stop offset="1" stop-color="#382818"/>
+        </linearGradient>
+        <linearGradient id="hlk-hDesk" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#A88661"/><stop offset=".55" stop-color="#8B6A45"/><stop offset="1" stop-color="#73543A"/>
+        </linearGradient>
+        <linearGradient id="hlk-hBamboo" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#E6C58E"/><stop offset=".5" stop-color="#C99C5D"/><stop offset="1" stop-color="#A67A42"/>
+        </linearGradient>
+        <linearGradient id="hlk-hStone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#514C45"/><stop offset=".5" stop-color="#2E2B27"/><stop offset="1" stop-color="#1B1916"/>
+        </linearGradient>
+        <radialGradient id="hlk-hInk" cx=".35" cy=".28" r=".85">
+          <stop offset="0" stop-color="#55504A"/><stop offset=".45" stop-color="#1D1B17"/><stop offset="1" stop-color="#090807"/>
+        </radialGradient>
+        <linearGradient id="hlk-hBristle" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#77705F"/><stop offset=".5" stop-color="#1F1D19"/><stop offset="1" stop-color="#070706"/>
+        </linearGradient>
+        <linearGradient id="hlk-hSeal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#D05946"/><stop offset=".55" stop-color="#B83B2A"/><stop offset="1" stop-color="#8C2A1B"/>
+        </linearGradient>
+        <linearGradient id="hlk-hStick" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#3A352F"/><stop offset="1" stop-color="#141210"/>
+        </linearGradient>
+        <g id="hlk-hSpark"><path d="M0 -11 Q1.4 -1.4 11 0 Q1.4 1.4 0 11 Q-1.4 1.4 -11 0 Q-1.4 -1.4 0 -11 Z"/></g>
+      </defs>
+
+      <!-- 화선지 위 먹물 번짐 -->
+      <path d="M46 262 C28 128 166 22 326 26 C486 30 614 122 594 262 C578 374 470 428 322 428 C174 428 60 362 46 262 Z" fill="#EAE0CA"/>
+      <path d="M92 252 C80 148 190 62 324 64 C456 66 564 142 550 256 C538 346 452 390 324 392 C196 394 104 342 92 252 Z" fill="#F5EEDE" opacity=".9"/>
+      <!-- 옅은 붓글씨 한 글자 -->
+      <text x="500" y="120" text-anchor="middle" font-family="BrushHanja, HanjaSerif, HanSerif, serif" font-size="118" fill="#1C1B18" opacity=".075" transform="rotate(7 500 96)">天</text>
+      <g fill="#fff" opacity=".8">
+        <circle cx="122" cy="118" r="5"/><circle cx="152" cy="86" r="3.5"/><circle cx="90" cy="168" r="3.5"/>
+        <circle cx="548" cy="96" r="5"/><circle cx="574" cy="140" r="3.5"/><circle cx="304" cy="46" r="3.5"/>
+      </g>
+
+      <!-- 먹빛 나무 책상 -->
+      <ellipse cx="320" cy="424" rx="266" ry="12" fill="#3F2E1B" opacity=".16"/>
+      <rect x="40" y="298" width="560" height="114" rx="30" fill="url(#hlk-hDesk)"/>
+      <rect x="54" y="306" width="532" height="8" rx="4" fill="#fff" opacity=".20"/>
+      <g fill="none" stroke="#5E452C" stroke-width="2.2" stroke-linecap="round" opacity=".32">
+        <path d="M74 356 C 160 344 238 366 326 356 S 500 346 570 360"/>
+        <path d="M98 382 C 182 372 252 388 342 378 S 498 372 546 384"/>
+        <path d="M390 322 C 430 316 470 322 502 318"/>
+      </g>
+      <rect x="50" y="388" width="540" height="24" rx="12" fill="#63472E"/>
+
+      <!-- 한자 두루마리 -->
+      <g transform="translate(228 194) rotate(-4)">
+        <ellipse cx="2" cy="112" rx="134" ry="12" fill="#3F2E1B" opacity=".22"/>
+        <!-- 두루마리 종이 -->
+        <rect x="-114" y="-86" width="228" height="172" rx="4" fill="url(#hlk-hPaper)" stroke="#DFD2B5" stroke-width="1.6"/>
+        <rect x="-114" y="-86" width="15" height="172" rx="4" fill="#E2D5B8" opacity=".6"/>
+        <rect x="99" y="-86" width="15" height="172" rx="4" fill="#D8C9A9" opacity=".55"/>
+        <rect x="-101" y="-75" width="202" height="150" rx="2" fill="none" stroke="#C9B999" stroke-width="1.2" opacity=".75"/>
+        <!-- 천자문 첫머리: 天地玄黃 宇宙洪荒 -->
+        <g font-family="HanSerif, serif" font-weight="700" font-size="39" fill="#211E19" text-anchor="middle">
+          <text x="72" y="-10">天</text><text x="72" y="52">地</text>
+          <text x="24" y="-10">玄</text><text x="24" y="52">黃</text>
+          <text x="-24" y="-10">宇</text><text x="-24" y="52">宙</text>
+          <text x="-72" y="-10">洪</text><text x="-72" y="52">荒</text>
+        </g>
+        <!-- 두루마리 축(나무 막대) -->
+        <rect x="104" y="-94" width="20" height="188" rx="10" fill="url(#hlk-hRoller)"/>
+        <rect x="101" y="-106" width="26" height="16" rx="7" fill="#3A2A1B"/>
+        <rect x="101" y="90" width="26" height="16" rx="7" fill="#3A2A1B"/>
+        <rect x="-124" y="-94" width="20" height="188" rx="10" fill="url(#hlk-hRoller)"/>
+        <rect x="-127" y="-106" width="26" height="16" rx="7" fill="#3A2A1B"/>
+        <rect x="-127" y="90" width="26" height="16" rx="7" fill="#3A2A1B"/>
+      </g>
+
+      <!-- 먹물 벼루 + 먹 -->
+      <g transform="translate(152 350) rotate(-2)">
+        <ellipse cx="4" cy="34" rx="102" ry="12" fill="#3F2E1B" opacity=".3"/>
+        <rect x="-92" y="-34" width="184" height="68" rx="22" fill="url(#hlk-hStone)"/>
+        <rect x="-84" y="-31" width="168" height="6" rx="3" fill="#fff" opacity=".14"/>
+        <rect x="-74" y="-22" width="148" height="44" rx="16" fill="#14120F"/>
+        <ellipse cx="-18" cy="0" rx="46" ry="15" fill="url(#hlk-hInk)"/>
+        <path d="M-52 -4 C-42 -11 -18 -13 2 -11" fill="none" stroke="#8F897C" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+        <ellipse cx="-18" cy="0" rx="32" ry="9" fill="none" stroke="#4A453C" stroke-width="1.8" opacity=".55"/>
+        <!-- 먹 -->
+        <g transform="translate(58 2) rotate(24)">
+          <rect x="-11" y="-38" width="22" height="76" rx="5" fill="url(#hlk-hStick)"/>
+          <rect x="-8" y="-34" width="4" height="68" rx="2" fill="#fff" opacity=".12"/>
+          <text x="0" y="5" text-anchor="middle" font-family="HanSerif, serif" font-weight="700" font-size="14" fill="#C8A35A">墨</text>
+        </g>
+      </g>
+
+      <!-- 붓 -->
+      <g transform="translate(462 226) rotate(28)">
+        <!-- 붓대 -->
+        <rect x="-8.5" y="-126" width="17" height="164" rx="8" fill="url(#hlk-hBamboo)"/>
+        <rect x="-5.6" y="-121" width="3.6" height="154" rx="1.8" fill="#fff" opacity=".34"/>
+        <path d="M-8.5 -86 H8.5 M-8.5 -42 H8.5 M-8.5 2 H8.5" stroke="#9B713D" stroke-width="2" opacity=".65"/>
+        <!-- 붓끝 고리 -->
+        <path d="M0 -134 C-11 -147 -2 -156 0 -147 C2 -156 11 -147 0 -134" fill="none" stroke="#B83B2A" stroke-width="3" stroke-linecap="round"/>
+        <rect x="-10" y="-136" width="20" height="13" rx="6" fill="#3A2C1F"/>
+        <!-- 붓촉 · 먹물 머금은 붓털 -->
+        <rect x="-9.5" y="34" width="19" height="20" rx="4" fill="#2A2520"/>
+        <rect x="-9.5" y="49" width="19" height="3" rx="1.5" fill="#B08A4A"/>
+        <path d="M-10 54 C-13 78 -5 99 0 116 C5 99 13 78 10 54 Z" fill="url(#hlk-hBristle)"/>
+        <path d="M-4 62 C-5 80 -1 94 0 104" fill="none" stroke="#8F897C" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+        <circle cx="0" cy="123" r="3.4" fill="#1C1B18" opacity=".85"/>
+      </g>
+
+      <!-- 낙관 도장과 찍힌 자국 -->
+      <g transform="translate(530 356) rotate(5)">
+        <rect x="-22" y="-22" width="44" height="44" rx="5" fill="#B83B2A"/>
+        <rect x="-17" y="-17" width="34" height="34" rx="2" fill="none" stroke="#F6EBDA" stroke-width="1.6" opacity=".8"/>
+        <text x="0" y="9" text-anchor="middle" font-family="HanSerif, serif" font-weight="700" font-size="24" fill="#F8EFE0">天</text>
+      </g>
+      <g transform="translate(580 342) rotate(9)">
+        <ellipse cx="3" cy="40" rx="20" ry="6" fill="#3F2E1B" opacity=".3"/>
+        <rect x="-17" y="-20" width="34" height="46" rx="8" fill="url(#hlk-hSeal)"/>
+        <rect x="-10" y="-44" width="20" height="26" rx="9" fill="url(#hlk-hSeal)"/>
+        <rect x="-17" y="-25" width="34" height="6" rx="3" fill="#E0A090" opacity=".45"/>
+        <rect x="-18" y="18" width="36" height="9" rx="3" fill="#7E2618"/>
+        <rect x="-12" y="-17" width="4" height="30" rx="2" fill="#fff" opacity=".28"/>
+      </g>
+
+      <!-- 먹방울 · 반짝이 -->
+      <circle cx="316" cy="392" r="4.2" fill="#1C1B18" opacity=".8"/>
+      <circle cx="333" cy="405" r="2.4" fill="#1C1B18" opacity=".6"/>
+      <circle cx="98" cy="316" r="3" fill="#1C1B18" opacity=".5"/>
+      <use href="#hlk-hSpark" transform="translate(116 102) scale(1)" fill="#B08A4A"/>
+      <use href="#hlk-hSpark" transform="translate(376 82) scale(.62)" fill="#C46755"/>
+      <use href="#hlk-hSpark" transform="translate(566 186) scale(.66)" fill="#2A2622" opacity=".45"/>
+      <use href="#hlk-hSpark" transform="translate(252 56) scale(.46)" fill="#ffffff"/>
+      <use href="#hlk-hSpark" transform="translate(420 96) scale(.5)" fill="#B08A4A"/>
+      <use href="#hlk-hSpark" transform="translate(64 238) scale(.56)" fill="#9C8A6A"/>
+    </svg>
+
+    <!-- 차분한 안내 문구 -->
+    <div class="hlk-copy">
+      <span class="hlk-eyebrow">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 7.2V5.4a3.4 3.4 0 0 1 6.8 0v1.8" fill="none" stroke="#96301F" stroke-width="1.9" stroke-linecap="round"/><rect x="2.6" y="7" width="10.8" height="7.2" rx="2.6" fill="#96301F"/><circle cx="8" cy="10.4" r="1.3" fill="#F1DED7"/><rect x="7.3" y="10.8" width="1.4" height="2.2" rx=".7" fill="#F1DED7"/></svg>
+        설정 잠금
+      </span>
+      <h2>설정은 잠겨 있어요</h2>
+      <p>설정을 바꾸려면 먼저 잠금을 풀어 주세요.<br>오른쪽에서 비밀번호나 패턴을 입력하면 설정이 열려요.</p>
+    </div>
+  </section>
+
+  <!-- 오른쪽: 한옥 창살 · 먹빛 프레임 스텔스 키패드 -->
+  <section class="hlk-studio" aria-label="설정 잠금 입력">
+    <div class="hlk-frame">
+      <div class="hlk-panel">
+        <div class="hlk-emblem" aria-hidden="true">
+          <svg viewBox="0 0 26 26"><path d="M7.4 11.4V8.8a5.6 5.6 0 0 1 11.2 0v2.6" fill="none" stroke="#B83B2A" stroke-width="3" stroke-linecap="round"/><rect x="4.2" y="11" width="17.6" height="12.2" rx="4.4" fill="#B83B2A"/><circle cx="13" cy="16.6" r="2.1" fill="#FBF3E4"/><rect x="11.9" y="17.2" width="2.2" height="3.6" rx="1.1" fill="#FBF3E4"/></svg>
+        </div>
+        <h2 id="lkTitle">잠금을 풀어 주세요</h2>
+        <p class="hlk-panel-sub">비밀번호나 패턴으로 열 수 있어요</p>
+
+        <!-- 비밀번호 | 패턴 세그먼트 -->
+        <div class="hlk-tabs" id="lkTabs" role="tablist" aria-label="잠금 방식">
+          <button type="button" role="tab" class="hlk-tab on" data-lk="pin" aria-selected="true" aria-controls="lkPanePin">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="5" r="2.1" fill="currentColor"/><circle cx="13" cy="5" r="2.1" fill="currentColor"/><circle cx="5" cy="13" r="2.1" fill="currentColor"/><circle cx="13" cy="13" r="2.1" fill="currentColor"/></svg>
+            비밀번호
+          </button>
+          <button type="button" role="tab" class="hlk-tab" data-lk="pat" aria-selected="false" aria-controls="lkPanePat">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 13 L4 5 L13 5 L13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="13" r="2.3" fill="currentColor"/><circle cx="13" cy="13" r="2.3" fill="currentColor"/><circle cx="4" cy="5" r="2.3" fill="currentColor"/><circle cx="13" cy="5" r="2.3" fill="currentColor"/></svg>
+            패턴
+          </button>
+        </div>
+
+        <!-- 비밀번호 입력 -->
+        <section class="hlk-pane" id="lkPanePin" role="tabpanel" aria-label="비밀번호 입력">
+          <div class="hlk-dots" id="lkDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="hlk-pad" id="lkPad">
+            <button type="button" class="hlk-key" data-k="1">1</button>
+            <button type="button" class="hlk-key" data-k="2">2</button>
+            <button type="button" class="hlk-key" data-k="3">3</button>
+            <button type="button" class="hlk-key" data-k="4">4</button>
+            <button type="button" class="hlk-key" data-k="5">5</button>
+            <button type="button" class="hlk-key" data-k="6">6</button>
+            <button type="button" class="hlk-key" data-k="7">7</button>
+            <button type="button" class="hlk-key" data-k="8">8</button>
+            <button type="button" class="hlk-key" data-k="9">9</button>
+            <button type="button" class="hlk-key hlk-key-soft" data-k="clear">전체삭제</button>
+            <button type="button" class="hlk-key" data-k="0">0</button>
+            <button type="button" class="hlk-key hlk-key-del" data-k="del" aria-label="지우기">
+              <svg viewBox="0 0 20 18" aria-hidden="true"><path d="M8 2.6 H15.8 a2.5 2.5 0 0 1 2.5 2.5 v7.8 a2.5 2.5 0 0 1 -2.5 2.5 H8 L2.6 9 Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M10.8 6.5 L14.8 10.5 M14.8 6.5 L10.8 10.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+              지우기
+            </button>
+          </div>
+        </section>
+
+        <!-- 패턴 입력 -->
+        <section class="hlk-pane" id="lkPanePat" role="tabpanel" aria-label="패턴 입력" hidden>
+          <div class="hlk-patbox" id="lkPatBox">
+            <svg class="hlk-patsvg" viewBox="0 0 292 292" aria-hidden="true">
+              <polyline id="lkPatLine" points="" fill="none" stroke="#1F1C18" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/>
+            </svg>
+            <div class="hlk-patgrid" id="lkPatGrid">
+              <div class="hlk-patdot"><i></i></div><div class="hlk-patdot"><i></i></div><div class="hlk-patdot"><i></i></div>
+              <div class="hlk-patdot"><i></i></div><div class="hlk-patdot"><i></i></div><div class="hlk-patdot"><i></i></div>
+              <div class="hlk-patdot"><i></i></div><div class="hlk-patdot"><i></i></div><div class="hlk-patdot"><i></i></div>
+            </div>
+          </div>
+          <p class="hlk-patint" id="lkPatHint">점 4개 이상을 이어 그려 주세요</p>
+        </section>
+
+        <div class="hlk-err" id="lkMsg" role="status" aria-live="polite"></div>
+        <div class="hlk-foot">
+          <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.2" y="6.2" width="9.6" height="6.6" rx="2.2" fill="#B83B2A"/><path d="M4.4 6.2V4.6a2.6 2.6 0 0 1 5.2 0v1.6" fill="none" stroke="#B83B2A" stroke-width="1.7" stroke-linecap="round"/></svg>
+          설정은 어른만 열 수 있어요
+        </div>
       </div>
     </div>
   </section>
@@ -1432,6 +1804,7 @@ function bind() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (!document.getElementById('lkScene').hidden) { hideLockScene(); return; }
     if (!document.getElementById('patModal').hidden) { closePatternSetup(); return; }
     if (!document.getElementById('modal').hidden) closeModal();
   });
@@ -2674,37 +3047,42 @@ function savedPattern() { return storageGet(PAT_KEY); }
 function hasPattern() { return savedPattern().length >= 4; }
 
 /* 3×3 패턴 판 — 포인터로 이은 점을 모은다. 누른 자국은 0.2초만 남기고 지운다(미러링·어깨너머 대비) */
-function bindPatPad(box, line, onDone) {
+function bindPatPad(box, line, onDone, dotSel) {
   if (!box || !line) return;
-  const dots = Array.prototype.slice.call(box.querySelectorAll('.patdot'));
+  const dots = Array.prototype.slice.call(box.querySelectorAll(dotSel || '.patdot'));
+  const vb = (line.ownerSVGElement && line.ownerSVGElement.viewBox && line.ownerSVGElement.viewBox.baseVal
+    && line.ownerSVGElement.viewBox.baseVal.width) || 236;
   let seq = [], drawing = false;
   function centerOf(i) {
     const br = box.getBoundingClientRect(), dr = dots[i].getBoundingClientRect();
-    return [((dr.left + dr.width / 2 - br.left) / br.width) * 236, ((dr.top + dr.height / 2 - br.top) / br.height) * 236];
+    return [((dr.left + dr.width / 2 - br.left) / br.width) * vb, ((dr.top + dr.height / 2 - br.top) / br.height) * vb];
   }
   function redraw(px, py) {
     dots.forEach((d, i) => d.classList.toggle('on', seq.indexOf(i) >= 0));
     const pts = seq.map((i) => { const c = centerOf(i); return c[0].toFixed(1) + ',' + c[1].toFixed(1); });
     if (drawing && px != null && seq.length) {
       const br = box.getBoundingClientRect();
-      pts.push((((px - br.left) / br.width) * 236).toFixed(1) + ',' + (((py - br.top) / br.height) * 236).toFixed(1));
+      pts.push((((px - br.left) / br.width) * vb).toFixed(1) + ',' + (((py - br.top) / br.height) * vb).toFixed(1));
     }
     line.setAttribute('points', pts.join(' '));
   }
   function hit(x, y) {
+    let best = -1, bd = Infinity;
     for (let i = 0; i < dots.length; i++) {
       const r = dots[i].getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const rad = Math.max(30, r.width * 1.2);
-      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) return i;
+      const rad = Math.max(30, Math.min(r.width, r.height) * 0.72);
+      const d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+      if (d <= rad * rad && d < bd) { bd = d; best = i; }
     }
-    return -1;
+    return best;
   }
   function reset() {
     seq = []; drawing = false;
     dots.forEach((d) => d.classList.remove('on'));
     line.setAttribute('points', '');
   }
+  box._lkReset = reset;
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     try { box.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2731,82 +3109,104 @@ function bindPatPad(box, line, onDone) {
   box.addEventListener('pointercancel', finish);
 }
 
-function renderLock(mode) {
-  const m = mode || (hasPattern() ? 'pattern' : 'pin');
+/* ── 설정 잠금 (r12) — 승인 시안 2단 스튜디오: 왼쪽 화선지 안내 · 오른쪽 한옥 창살 프레임 스텔스 키패드 ── */
+let lockMode = 'pin';
+let lockSceneBound = false;
+function lockEl(id) { return document.getElementById(id); }
+function setLockMsg(t) { const m = lockEl('lkMsg'); if (m) m.textContent = t || ''; }
+function setLockTab(m) {
+  const pat = m === 'pattern';
+  document.querySelectorAll('#lkScene .hlk-tab').forEach((t) => {
+    const on = t.dataset.lk === (pat ? 'pat' : 'pin');
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  lockEl('lkPanePin').hidden = pat;
+  lockEl('lkPanePat').hidden = !pat;
+  lockEl('lkPatHint').textContent = hasPattern() ? '점 4개 이상을 이어 그려 주세요' : '아직 등록한 패턴이 없어요 · 비밀번호로 열어 주세요';
+  setLockMsg('');
+}
+function resetLockPat() { const b = lockEl('lkPatBox'); if (b && b._lkReset) b._lkReset(); }
+function hideLockScene() {
+  const sc = lockEl('lkScene');
+  if (sc) sc.hidden = true;
   keypadBuf = '';
-  const tabs = '<div class="lock-tabs" id="lkTabs">' +
-    '<button type="button" data-mode="pattern" class="' + (m === 'pattern' ? 'on' : '') + '">〰️ 패턴</button>' +
-    '<button type="button" data-mode="pin" class="' + (m === 'pin' ? 'on' : '') + '">🔢 비밀번호</button></div>';
-  const pinBody =
-    '<div class="dots" id="lkDots"></div>' +
-    '<span class="lk-msg" id="lkMsg" role="status"></span>' +
-    '<div class="keypad" id="lkPad">' +
-      [1,2,3,4,5,6,7,8,9].map((n) => '<button type="button" data-k="' + n + '">' + n + '</button>').join('') +
-      '<button type="button" class="kp-fn" data-k="clear">지우기</button>' +
-      '<button type="button" data-k="0">0</button>' +
-      '<button type="button" class="kp-ok" data-k="ok">확인</button>' +
-    '</div>';
-  const patBody =
-    '<div class="pat-wrap"><div class="patbox" id="lkPatBox">' +
-      '<svg class="patline" viewBox="0 0 236 236" aria-hidden="true"><polyline id="lkPatLine" points="" fill="none" stroke="#1C1B18" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/></svg>' +
-      '<div class="patgrid">' + Array.from({ length: 9 }, () => '<span class="patdot"></span>').join('') + '</div></div>' +
-      '<span class="lk-msg" id="lkMsg" role="status"></span>' +
-      '<p class="pat-note">' + (hasPattern() ? '등록한 패턴을 그려 주세요' : '아직 등록한 패턴이 없어요 · 🔢 비밀번호로 열어 주세요') + '</p></div>';
-  openModal(
-    '<div class="mhead"><span style="color:var(--seal)">' + SVG.lock + '</span>' +
-      '<div><h2>설정 잠금</h2><div class="v">설정은 잠금으로 열려 있어요</div></div>' +
-      '<button class="mclose" type="button" id="mX" aria-label="닫기">✕</button></div>' +
-    '<div class="lock">' + tabs +
-      '<span class="lk-t">' + (m === 'pattern' ? '패턴을 그려 주세요' : '비밀번호를 눌러 주세요') + '</span>' +
-      '<span class="lk-s">' + (m === 'pattern' ? '잊었으면 🔢 비밀번호' : '등록한 비밀번호 · 동기화 암호') + '</span>' +
-      (m === 'pattern' ? patBody : pinBody) +
-    '</div>'
-  );
-  document.getElementById('mX').addEventListener('click', closeModal);
-  document.getElementById('lkTabs').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-mode]');
-    if (b && b.dataset.mode !== m) renderLock(b.dataset.mode);
-  });
-  if (m === 'pattern') {
-    bindPatPad(document.getElementById('lkPatBox'), document.getElementById('lkPatLine'), tryUnlockPattern);
-    return;
-  }
+  setLockMsg('');
+  resetLockPat();
+}
+function renderLock(mode) {
+  lockMode = mode || (hasPattern() ? 'pattern' : 'pin');
+  keypadBuf = '';
+  if (!lockSceneBound) bindLockScene();
+  setLockTab(lockMode);
   paintDots();
-  document.getElementById('lkPad').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-k]');
-    if (!b) return;
-    const k = b.dataset.k;
-    if (k === 'clear') { keypadBuf = ''; document.getElementById('lkMsg').textContent = ''; paintDots(); return; }
-    if (k === 'ok') { tryUnlock(); return; }
-    if (keypadBuf.length < 8) { keypadBuf += k; paintDots(); }
-    if (lockPassOk(keypadBuf) && keypadBuf.length >= 4) tryUnlock();
-  });
-  setTimeout(() => { const f = document.getElementById('lkPad').querySelector('button'); if (f) f.focus(); }, 30);
+  setLockMsg('');
+  lockEl('lkScene').hidden = false;
 }
 function paintDots() {
-  const d = document.getElementById('lkDots');
+  const d = lockEl('lkDots');
   if (!d) return;
   const n = Math.max(4, keypadBuf.length);
-  d.innerHTML = Array.from({ length: n }, (_, i) => '<i class="' + (i < keypadBuf.length ? 'on' : '') + '"></i>').join('');
+  if (d.children.length !== n) d.innerHTML = Array.from({ length: n }, () => '<span></span>').join('');
+  Array.prototype.forEach.call(d.children, (el, i) => el.classList.toggle('on', i < keypadBuf.length));
+}
+/* 입력한 숫자가 아직 이어질 수 있는 잠금 번호(비상 번호 · 이 기기 비번 · 시트 동기화 암호)의 앞자리인가 */
+function pinCouldContinue(buf) {
+  const key = syncCfg().key;
+  const cands = [EMERGENCY_PIN, savedPin(), /^\d+$/.test(key) ? key : ''];
+  return cands.some((c) => c && c.length > buf.length && c.indexOf(buf) === 0);
+}
+function lockKey(k) {
+  if (k === 'clear') { keypadBuf = ''; setLockMsg(''); paintDots(); return; }
+  if (k === 'del') { keypadBuf = keypadBuf.slice(0, -1); setLockMsg(''); paintDots(); return; }
+  if (!/^\d$/.test(k)) return;
+  if (keypadBuf.length >= 8) return;
+  keypadBuf += k;
+  setLockMsg('');
+  paintDots();
+  /* 4자리부터 번호가 맞으면 바로 열고(종전과 같이), 맞지 않으면서 더 이어질 번호도 아니면 여기서 틀렸다고 알린다 */
+  if (keypadBuf.length >= 4) {
+    if (lockPassOk(keypadBuf)) { tryUnlock(); return; }
+    if (!pinCouldContinue(keypadBuf)) tryUnlock();
+  }
+}
+function bindLockScene() {
+  lockSceneBound = true;
+  lockEl('lkClose').addEventListener('click', hideLockScene);
+  lockEl('lkTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lk]');
+    if (!b || b.dataset.lk === (lockMode === 'pattern' ? 'pat' : 'pin')) return;
+    renderLock(b.dataset.lk === 'pat' ? 'pattern' : 'pin');
+  });
+  lockEl('lkPad').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-k]');
+    if (b) lockKey(b.dataset.k);
+  });
+  bindPatPad(lockEl('lkPatBox'), lockEl('lkPatLine'), tryUnlockPattern, '.hlk-patdot');
+  document.addEventListener('keydown', (e) => {
+    if (lockEl('lkScene').hidden || lockEl('lkPanePin').hidden) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); lockKey(e.key); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); lockKey('del'); return; }
+    if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); }
+  });
 }
 function tryUnlock() {
-  const msg = document.getElementById('lkMsg');
-  if (!keypadBuf) { msg.textContent = '비밀번호를 눌러 주세요'; return; }
+  if (!keypadBuf) { setLockMsg('비밀번호를 눌러 주세요'); return; }
   if (!lockPassOk(keypadBuf)) {
     keypadBuf = '';
     paintDots();
-    msg.textContent = '비밀번호가 맞지 않아요';
+    setLockMsg('비밀번호가 맞지 않아요');
     return;
   }
   unlocked = true;
   keypadBuf = '';
+  hideLockScene();
   renderSettings();
 }
 function tryUnlockPattern(code) {
-  const msg = document.getElementById('lkMsg');
-  if (!hasPattern()) { if (msg) msg.textContent = '등록한 패턴이 없어요 · 🔢 비밀번호로 열어 주세요'; return; }
-  if (String(code) === savedPattern()) { unlocked = true; renderSettings(); return; }
-  if (msg) msg.textContent = '패턴이 맞지 않아요';
+  if (!hasPattern()) { setLockMsg('등록한 패턴이 없어요 · 비밀번호로 열어 주세요'); return; }
+  if (String(code) === savedPattern()) { unlocked = true; hideLockScene(); renderSettings(); return; }
+  setLockMsg('패턴이 맞지 않아요');
 }
 /* 설정 모달의 잠금 줄만 다시 칠한다 — 입력 중이던 시트 주소는 건드리지 않는다 */
 function refreshLockRows() {
