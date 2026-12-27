@@ -2129,32 +2129,101 @@ function overlapRatio(a, b) {
   a.forEach((x) => { if (b.has(x)) n++; });
   return n / Math.max(1, a.size);
 }
-/* 정답과 헷갈리기 쉬운 어휘를 앞세운다: 같은 한자 > 같은 날 세트 > 같은 과목 > 뜻 표현이 비슷한 말
-   단, 뜻이 서로를 품는 말(예: '중간'과 '중심'의 '한가운데')은 둘 다 맞을 수 있으니 오답으로 쓰지 않는다. */
-function confusableList(answer) {
-  const aChars = new Set([...answer.h]);
-  const aBi = bigrams(answer.m);
-  return WORDS.filter((x) => x.w !== answer.w && x.m.indexOf(answer.m) < 0 && answer.m.indexOf(x.m) < 0).map((x) => {
-    const shared = [...new Set([...x.h])].filter((c) => aChars.has(c)).length;
-    let s = shared * 6;
-    if (x.g === answer.g) s += 2.5;
-    if (x.day === answer.day) s += 2;
-    if (x.s === answer.s) s += 1.5;
-    s += overlapRatio(aBi, bigrams(x.m)) * 10;
-    return { x, s };
-  }).sort((p, q) => (q.s - p.s) || (hash(p.x.w) - hash(q.x.w)));
+/* 뜻이 서로를 품거나(예: '중간'과 '중심'의 '한가운데'), 두 글자씩 묶은 말이 겹치는 '비슷한 뜻'인지
+   (예: '기분'과 '감정'). 다른 한자 오답은 이런 말을 피해 '뜻이 확연히 다른' 말에서만 고른다. */
+function meaningTooClose(a, b) {
+  const x = String(a || ''), y = String(b || '');
+  if (!x || !y) return false;
+  if (x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
+  const xb = bigrams(x), yb = bigrams(y);
+  return overlapRatio(xb, yb) > 0.25 || overlapRatio(yb, xb) > 0.25;
 }
+/* 이미 배운(또는 이전 회독에서 노출된) 어휘 — state.learned · learnedDays · quizHistory · 오늘 세션 */
+function learnedWordSet(s) {
+  const set = new Set();
+  Object.keys(state.learned || {}).forEach((w) => { if (BY_WORD[w]) set.add(w); });
+  Object.keys(state.learnedDays || {}).forEach((d) => {
+    const e = state.learnedDays[d];
+    if (e && Array.isArray(e.words)) e.words.forEach((w) => { if (BY_WORD[w]) set.add(w); });
+  });
+  Object.keys(state.quizHistory || {}).forEach((d) => {
+    const rec = state.quizHistory[d] || {};
+    (Array.isArray(rec.items) ? rec.items : []).forEach((it) => { if (it && BY_WORD[it.w]) set.add(it.w); });
+    Object.keys(rec.answered || {}).forEach((w) => { if (BY_WORD[w]) set.add(w); });
+  });
+  if (s && Array.isArray(s.words)) s.words.forEach((w) => { if (BY_WORD[w.w]) set.add(w.w); });
+  return set;
+}
+/* 1바퀴(1~66일차) 화면에 나오는 어휘인지 — 그 글자의 첫 3어휘. 2바퀴 어휘(주택·주거 등)는 아니다. */
+function isFirstRoundWord(x) {
+  const h = HANJA[x.g];
+  return !!h && firstWords(h).some((w) => w.w === x.w);
+}
+/* 말뜻 퀴즈 보기 4개 — 정답 + 오답 3개.
+   초2~3 아이가 두 한자 뜻을 이어 붙여 추리할 수 있게 오답을 이렇게 나눈다.
+   ① 같은 한자 오답은 **최대 1개** — 정답(또는 오늘의 한자 q.w.g)과 한자가 1자 이상 겹치는 어휘.
+      오늘 세션 어휘(todaySession) → 이미 배운·노출된 어휘 → 배운 한자의 1바퀴 어휘 순으로 고른다.
+      (15일차 住 '주민' 문제라면 같은 住 오답 1개는 오늘 세션의 '주소' 또는 '거주' 중 하나)
+   ② 나머지 2개는 **정답의 한자와 하나도 겹치지 않는 다른 한자 어휘** 중 뜻이 확연히 다른 말.
+      이미 배운 어휘 → 배운 한자(learnedChars)·이전 일차(DAY_WORDS)의 1바퀴 어휘 → 다른 1바퀴 어휘 →
+      2바퀴 어휘 순으로 채운다. 초반 일차라 풀이 모자랄 때만 뒤쪽 풀에서 보충한다.
+   · 아직 안 배운 2바퀴 어휘(15일차 住의 주택·주거 등)는 같은 한자 자리에도, 다른 한자 자리에도 넣지 않는다.
+   · 4개 보기는 어휘(w)·뜻(m)이 서로 겹치지 않는다.
+   · 고르는 순서와 보기 순서는 rng(hash(q.id + '|opt|' + state.quiz.round))로 늘 같다. */
 function optionPool(q) {
   const answer = q.w;
   const r = rng(hash(q.id + '|opt|' + state.quiz.round));
+  const aChars = new Set([...String(answer.h || '')]);
+  const s = todaySession();
+  const curDay = (s && s.day && s.day.n) || answer.day || 0;
+  const learned = learnedWordSet(s);
+  const learnedChars = new Set(state.learnedChars || []);
   const picks = [];
-  const top = confusableList(answer).slice(0, 7).map((c) => c.x);
-  shuffle(top.slice(), r).forEach((x) => { if (picks.length < 3) picks.push(x); });
+  const usedW = new Set([answer.w]);
+  const usedM = new Set([answer.m]);
+  const sharesAnswerHanja = (x) => x.g === answer.g || [...new Set([...String(x.h || '')])].some((c) => aChars.has(c));
+  const eligible = (x, strictMeaning) => {
+    if (!x || usedW.has(x.w) || usedM.has(x.m)) return false;
+    if (strictMeaning && meaningTooClose(answer.m, x.m)) return false;
+    return true;
+  };
+  const takeFrom = (pools, strictMeaning, need) => {
+    let got = 0;
+    for (const pool of pools) {
+      if (got >= need) break;
+      const list = shuffle(pool.filter((x) => eligible(x, strictMeaning)), r);
+      for (const x of list) {
+        if (got >= need) break;
+        if (!eligible(x, strictMeaning)) continue;
+        picks.push(x); usedW.add(x.w); usedM.add(x.m); got++;
+      }
+    }
+    return got;
+  };
+
+  /* ① 같은 한자 오답 1개 */
+  const samePools = [
+    (s && Array.isArray(s.words) ? s.words : []).filter((x) => x.w !== answer.w && sharesAnswerHanja(x)),
+    WORDS.filter((x) => learned.has(x.w) && sharesAnswerHanja(x)),
+    WORDS.filter((x) => sharesAnswerHanja(x) && isFirstRoundWord(x) && (learnedChars.has(x.g) || x.day < curDay)),
+    WORDS.filter((x) => sharesAnswerHanja(x) && isFirstRoundWord(x)),
+    WORDS.filter((x) => sharesAnswerHanja(x))
+  ];
+  takeFrom(samePools, false, 1);
+
+  /* ② 다른 한자 오답 2개 — 정답의 한자와 겹치지 않고 뜻이 확연히 다른 말 */
+  const otherPools = [
+    WORDS.filter((x) => learned.has(x.w)),
+    WORDS.filter((x) => isFirstRoundWord(x) && (learnedChars.has(x.g) || x.day < curDay)),
+    WORDS.filter((x) => isFirstRoundWord(x)),
+    WORDS.filter((x) => learnedChars.has(x.g)),
+    WORDS
+  ].map((pool) => pool.filter((x) => !sharesAnswerHanja(x)));
+  takeFrom(otherPools, true, 3 - picks.length);
+
+  /* 자료가 아주 적을 때만 — 뜻 제한을 풀고 마저 채운다(어휘·뜻 중복과 같은 한자 1개 규칙은 지킨다) */
   if (picks.length < 3) {
-    shuffle(WORDS.slice(), r).forEach((x) => {
-      if (picks.length >= 3) return;
-      if (x.w !== answer.w && !picks.some((p) => p.w === x.w)) picks.push(x);
-    });
+    takeFrom([WORDS.filter((x) => !sharesAnswerHanja(x)), WORDS], false, 3 - picks.length);
   }
   return shuffle([answer, ...picks.slice(0, 3)], r);
 }
@@ -2262,13 +2331,14 @@ function renderQuiz() {
   const tiles = w.build.map((b, i) =>
     (i ? '<span class="qop" aria-hidden="true">+</span>' : '') +
     '<span class="qt"><b>' + b.c + '</b><i>' + esc(b.hun + ' ' + b.eum) + '</i></span>').join('');
-  const cardLabel = w.build.map((b) => b.c + '(' + b.hun + ' ' + b.eum + ')').join(' + ') + '이 만나면 어떤 뜻일까요?';
+  const lastEum = w.build.length ? w.build[w.build.length - 1].eum : '';
+  const cardLabel = w.build.map((b) => b.c + '(' + b.hun + ' ' + b.eum + ')').join(' + ') + josa(lastEum, '이가') + ' 만나면 어떤 뜻일까요?';
   const card =
     '<section class="qcard" aria-label="' + esc(cardLabel) + '">' +
       '<span class="cap">한자 조합 · ' + esc(w.s) + '</span>' +
       '<div class="qtiles n' + w.build.length + '">' + tiles +
         '<span class="qop" aria-hidden="true">=</span><span class="qq" aria-hidden="true">?</span></div>' +
-      '<p class="hintline">' + (w.build.length === 2 ? '두 한자' : '이 한자들') + '이 만나 만들어진 말의 <b>뜻</b>은 무엇일까요?</p>' +
+      '<p class="hintline">' + (w.build.length === 2 ? '두 한자가' : '이 한자들이') + ' 만나 만들어진 말의 <b>뜻</b>은 무엇일까요?</p>' +
     '</section>';
 
   const optsHtml = options.map((o, i) => {
