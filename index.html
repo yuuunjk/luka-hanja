@@ -1079,6 +1079,52 @@ svg{flex:none}
 #lkScene .hlk-key.hlk-key-soft:active{box-shadow:0 2px 0 #D5C8AD;}
 #lkScene .hlk-key.hlk-key-del:active{box-shadow:0 2px 0 #E3C3B7;}
 @media (max-width:600px){ #lkScene .hlk-x{top:10px; right:10px; width:38px; height:38px; font-size:15px;} }
+/* ============================================================
+   폰 세로 잠금 화면 — 스크롤·잘림 없이 한 화면에 (r15 · 2026-12-31)
+   짧은 폰(주소창 포함 412×760 · 360×740)과 412×915 모두에서 설정 잠금(#lkScene)이
+   잘리거나 넘치지 않고 한 화면에 다 들어오게 폰 폭(≤600px)에서만 여백·그림·키 높이를 줄인다.
+   태블릿 가로(1368×855)·세로(800×1280) 레이아웃은 이 규칙의 영향을 받지 않는다. */
+@media (max-width:600px){
+  #lkScene{gap:6px; padding:10px 12px;}
+  #lkScene .hlk-welcome{max-width:420px;}
+  #lkScene .hlk-brand{gap:7px;}
+  #lkScene .hlk-logo{width:34px; height:34px; border-radius:10px; border-width:2px;}
+  #lkScene .hlk-logo span{font-size:18px; line-height:1.3;}
+  #lkScene .hlk-brand h1{font-size:20px; gap:5px;}
+  #lkScene .hlk-brand h1 i{width:6px; height:6px;}
+  #lkScene .hlk-brand-sub{font-size:10px; margin-top:1px;}
+  #lkScene .hlk-art{width:168px; margin-top:1px;}
+  #lkScene .hlk-eyebrow{height:22px; font-size:10.5px; padding:0 9px 0 7px; gap:4px;}
+  #lkScene .hlk-eyebrow svg{width:11px; height:11px;}
+  #lkScene .hlk-copy h2{font-size:18px; margin-top:2px;}
+  #lkScene .hlk-copy p{font-size:11px; line-height:1.38; margin-top:1px;}
+  #lkScene .hlk-studio{width:100%; max-width:420px;}
+  #lkScene .hlk-frame{padding:5px; border-radius:26px;}
+  #lkScene .hlk-frame::before{inset:2px; border-radius:22px;}
+  #lkScene .hlk-panel{padding:9px 12px 6px; border-radius:22px;}
+  #lkScene .hlk-emblem{width:32px; height:32px;}
+  #lkScene .hlk-emblem svg{width:15px; height:15px;}
+  #lkScene .hlk-panel h2{font-size:19px; margin-top:2px; line-height:1.2;}
+  #lkScene .hlk-panel-sub{font-size:11px; margin-top:1px;}
+  #lkScene .hlk-tabs{margin-top:6px; padding:2px;}
+  #lkScene .hlk-tab{width:92px; height:28px; font-size:12px; gap:4px;}
+  #lkScene .hlk-tab svg{width:13px; height:13px;}
+  #lkScene .hlk-dots{height:16px; margin-top:5px; gap:12px;}
+  #lkScene .hlk-dots span{width:14px; height:14px;}
+  #lkScene .hlk-dots span.on{width:16px; height:16px;}
+  #lkScene .hlk-pad{margin-top:5px; gap:5px; max-width:290px;}
+  #lkScene .hlk-key{height:44px; font-size:20px; border-radius:13px;}
+  #lkScene .hlk-key.hlk-key-soft, #lkScene .hlk-key.hlk-key-del{font-size:11.5px;}
+  #lkScene .hlk-key.hlk-key-del svg{width:13px; height:13px;}
+  #lkScene .hlk-patbox{width:206px; height:206px; margin-top:6px; border-radius:20px;}
+  #lkScene .hlk-patdot i{width:24px; height:24px;}
+  #lkScene .hlk-patdot.on i{width:31px; height:31px;}
+  #lkScene .hlk-patint{margin-top:4px; font-size:11px;}
+  #lkScene .hlk-err{min-height:15px; margin-top:2px; font-size:11.5px; line-height:1.3;}
+  #lkScene .hlk-foot{min-height:14px; font-size:10.5px; gap:4px;}
+  #lkScene .hlk-foot svg{width:11px; height:11px;}
+  #lkScene .hlk-x{top:6px; right:6px; width:30px; height:30px; font-size:12px;}
+}
 </style>
 </head>
 <body>

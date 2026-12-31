@@ -17,7 +17,7 @@
 /* r8: 학습 달력 지난 날 문제복기 — 지나간 날짜 팝업에도 그날 푼 문제와 고른 답(quizHistory[d].items)이
    함께 뜨고, '한 번에 정답'·'N번 만에 정답'(고른 답 ② 기온 → ③ 온도)·오답을 배지로 가른다.
    오늘 푼 문제 복기(reviewSection)도 같은 규칙을 쓴다. 화면 버전은 v1.2.0 그대로. */
-const CACHE = 'hanja-maltteut-v1.2.0-r14';
+const CACHE = 'hanja-maltteut-v1.2.0-r15';
 const ASSETS = [
   './',
   './index.html',
